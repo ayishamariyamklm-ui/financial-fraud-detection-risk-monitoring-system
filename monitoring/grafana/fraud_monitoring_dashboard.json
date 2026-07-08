@@ -1,0 +1,69 @@
+{
+  "editable": true,
+  "panels": [
+    {
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "id": 1,
+      "targets": [{"expr": "sum(fraud_predictions_total{is_fraud=\"true\"}) / sum(fraud_predictions_total)", "refId": "A"}],
+      "title": "🚨 Fraud Rate",
+      "type": "stat",
+      "fieldConfig": {"defaults": {"unit": "percentunit", "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.05}, {"color": "red", "value": 0.10}]}}}
+    },
+    {
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "id": 2,
+      "targets": [{"expr": "sum(fraud_predictions_total{risk_level=\"CRITICAL\"})", "refId": "A"}],
+      "title": "🛑 Critical",
+      "type": "stat"
+    },
+    {
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "id": 3,
+      "targets": [{"expr": "sum(fraud_predictions_total{risk_level=\"HIGH\"})", "refId": "A"}],
+      "title": "🚨 High Risk",
+      "type": "stat"
+    },
+    {
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "id": 4,
+      "targets": [{"expr": "sum(fraud_predictions_total{risk_level=\"MEDIUM\"})", "refId": "A"}],
+      "title": "⚠️ Medium",
+      "type": "stat"
+    },
+    {
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+      "id": 5,
+      "targets": [{"expr": "sum(fraud_predictions_total{risk_level=\"LOW\"})", "refId": "A"}],
+      "title": "✅ Low Risk",
+      "type": "stat"
+    },
+    {
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+      "id": 6,
+      "targets": [{"expr": "model_roc_auc", "refId": "A"}],
+      "title": "📈 ROC-AUC",
+      "type": "stat"
+    },
+    {
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "id": 7,
+      "targets": [{"expr": "rate(fraud_predictions_total{is_fraud=\"true\"}[5m])", "legendFormat": "Fraud/sec", "refId": "A"}],
+      "title": "📊 Fraud Detection Rate",
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "id": 8,
+      "targets": [{"expr": "sum by (risk_level)(fraud_predictions_total)", "legendFormat": "{{risk_level}}", "refId": "A"}],
+      "title": "🎯 Risk Distribution",
+      "type": "piechart"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["fraud-detection", "risk"],
+  "time": {"from": "now-6h", "to": "now"},
+  "title": "🚨 Fraud Detection - Risk Monitoring",
+  "uid": "fraud-monitoring",
+  "version": 1
+}

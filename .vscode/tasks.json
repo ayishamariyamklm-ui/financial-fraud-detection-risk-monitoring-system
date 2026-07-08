@@ -1,0 +1,374 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "🔧 Setup Virtual Environment",
+            "type": "shell",
+            "command": "py -3.11 -m venv .venv",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "📦 Install Dependencies",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; pip install -r requirements.txt --use-deprecated=legacy-resolver",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "📥 Run Data Pipeline",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/run_data_pipeline.py --sample-size 100000",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "📥 Run Data Pipeline (Full)",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/run_data_pipeline.py",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🔧 Run Feature Engineering",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/run_feature_engineering.py",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🎓 Train All Models",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/train_all_models.py",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "📊 Evaluate Models",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/evaluate_models.py",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "📦 Register Best Model",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/register_best_model.py",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "📄 Generate Reports",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/generate_reports.py",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🚀 Start FastAPI Backend",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/run_api.py",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🎨 Start Streamlit Dashboard",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/run_dashboard.py",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🔮 Batch Predict",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; python scripts/batch_predict.py --input data/sample/sample_prediction_input.csv",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🧪 Run All Tests",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; pytest tests/ -v --tb=short",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🧪 Run Unit Tests",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; pytest tests/unit/ -v --tb=short",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🧪 Run Integration Tests",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; pytest tests/integration/ -v --tb=short",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🧪 Run Tests with Coverage",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; pytest tests/ -v --cov=backend --cov=ml-pipeline --cov-report=html --cov-report=term-missing",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🎨 Format Code (Black + isort)",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; black backend/ ml-pipeline/ frontend/ scripts/ tests/; isort backend/ ml-pipeline/ frontend/ scripts/ tests/",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🔍 Lint Code (Flake8)",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; flake8 backend/ ml-pipeline/ frontend/ scripts/ --max-line-length=88 --extend-ignore=E203,W503,E501",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🔍 Type Check (MyPy)",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; mypy backend/ --ignore-missing-imports",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🐳 Docker: Build All",
+            "type": "shell",
+            "command": "docker compose build",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🐳 Docker: Start Core Services",
+            "type": "shell",
+            "command": "docker compose up -d backend frontend postgres redis",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🐳 Docker: Start Monitoring",
+            "type": "shell",
+            "command": "docker compose up -d prometheus grafana node-exporter",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🐳 Docker: Stop All",
+            "type": "shell",
+            "command": "docker compose down",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🐳 Docker: View Logs",
+            "type": "shell",
+            "command": "docker compose logs -f",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "🐳 Docker: Status",
+            "type": "shell",
+            "command": "docker compose ps",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🏗️ Terraform: Init",
+            "type": "shell",
+            "command": "cd infrastructure/terraform; terraform init",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🏗️ Terraform: Plan (Local)",
+            "type": "shell",
+            "command": "cd infrastructure/terraform; terraform plan -var='deployment_mode=local'",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🏗️ Terraform: Apply (Local)",
+            "type": "shell",
+            "command": "cd infrastructure/terraform; terraform apply -var='deployment_mode=local' -auto-approve",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "🏗️ Terraform: Destroy",
+            "type": "shell",
+            "command": "cd infrastructure/terraform; terraform destroy -auto-approve",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "☸️ K8s: Deploy All",
+            "type": "shell",
+            "command": "kubectl apply -f infrastructure/kubernetes/",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "☸️ K8s: Delete All",
+            "type": "shell",
+            "command": "kubectl delete -f infrastructure/kubernetes/",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "☸️ K8s: Get Pods",
+            "type": "shell",
+            "command": "kubectl get pods -n fraud-detection",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "☸️ K8s: Port-Forward Frontend",
+            "type": "shell",
+            "command": "kubectl port-forward -n fraud-detection service/frontend-service 8501:8501",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "📊 MLflow: Start UI",
+            "type": "shell",
+            "command": ".venv\\Scripts\\Activate.ps1; mlflow ui --backend-store-uri file:./mlruns --port 5000",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "✅ Full Pipeline: Data → Features → Train → Evaluate",
+            "dependsOn": [
+                "📥 Run Data Pipeline",
+                "🔧 Run Feature Engineering",
+                "🎓 Train All Models",
+                "📊 Evaluate Models"
+            ],
+            "dependsOrder": "sequence",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "✅ Full CI Check (Local)",
+            "dependsOn": [
+                "🎨 Format Code (Black + isort)",
+                "🔍 Lint Code (Flake8)",
+                "🧪 Run Unit Tests"
+            ],
+            "dependsOrder": "sequence",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        }
+    ]
+}

@@ -1,0 +1,166 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fraud-detection
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: fraud-detection
+data:
+  ENVIRONMENT: "production"
+  API_HOST: "0.0.0.0"
+  API_PORT: "8000"
+  API_WORKERS: "4"
+  LOG_LEVEL: "INFO"
+  DEFAULT_THRESHOLD: "0.5"
+  MODEL_PATH: "models/fraud_detection_model.pkl"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  DATABASE_URL: "postgresql://postgres:postgres@postgres-service:5432/fraud_detection_db"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: backend-secrets
+  namespace: fraud-detection
+type: Opaque
+stringData:
+  SECRET_KEY: "change-me-in-production"
+  API_KEY: "prod-api-key-change-me"
+  DB_PASSWORD: "postgres"
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: models-pvc
+  namespace: fraud-detection
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 5Gi }
+  storageClassName: hostpath
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-backend
+  namespace: fraud-detection
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  selector:
+    matchLabels:
+      app: fraud-backend
+  template:
+    metadata:
+      labels:
+        app: fraud-backend
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: fraud-backend
+          image: fraud-detection-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: backend-config }
+            - secretRef: { name: backend-secrets }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: 1000m, memory: 2Gi }
+          livenessProbe: { httpGet: { path: /health/live, port: 8000 }, initialDelaySeconds: 40, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health/ready, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15 }
+          volumeMounts:
+            - { name: models, mountPath: /app/models, readOnly: true }
+      volumes:
+        - name: models
+          persistentVolumeClaim: { claimName: models-pvc }
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fraud-backend-hpa
+  namespace: fraud-detection
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: fraud-backend }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: fraud-detection
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 10Gi } }
+  storageClassName: hostpath
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: fraud-detection
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_USER, value: postgres }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: backend-secrets, key: DB_PASSWORD } } }
+            - { name: POSTGRES_DB, value: fraud_detection_db }
+          resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { cpu: 1000m, memory: 2Gi } }
+          volumeMounts: [{ name: pg-storage, mountPath: /var/lib/postgresql/data }]
+          livenessProbe: { exec: { command: [pg_isready, -U, postgres] }, initialDelaySeconds: 30, periodSeconds: 10 }
+      volumes:
+        - name: pg-storage
+          persistentVolumeClaim: { claimName: postgres-pvc }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: fraud-detection
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports: [{ containerPort: 6379 }]
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          livenessProbe: { exec: { command: [redis-cli, ping] }, initialDelaySeconds: 10, periodSeconds: 10 }

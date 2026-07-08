@@ -1,0 +1,686 @@
+# ============================================================
+# Financial Fraud Detection & Risk Monitoring System
+# .gitignore
+# ============================================================
+
+# ============================================================
+# ENVIRONMENT VARIABLES & SECRETS (CRITICAL!)
+# ============================================================
+.env
+.env.local
+.env.*.local
+.env.development
+.env.staging
+.env.production
+.env.test
+*.env
+!.env.example
+
+# Secrets & credentials
+secrets/
+credentials/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+service-account*.json
+kaggle.json
+.kaggle/
+
+
+# ============================================================
+# PYTHON
+# ============================================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# pdm
+.pdm.toml
+.pdm-python
+.pdm-build/
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# Ruff
+.ruff_cache/
+
+
+# ============================================================
+# VIRTUAL ENVIRONMENTS
+# ============================================================
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.env-1/
+.venv-*/
+virtualenv/
+
+
+# ============================================================
+# IDE - VS CODE
+# ============================================================
+# Keep .vscode/ but ignore user-specific files
+.vscode/*.log
+.vscode/settings.local.json
+.vscode/*.local
+
+# Keep these VS Code files (shared configs):
+# .vscode/settings.json
+# .vscode/launch.json
+# .vscode/tasks.json
+# .vscode/extensions.json
+
+
+# ============================================================
+# IDE - JETBRAINS (PyCharm, IntelliJ)
+# ============================================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.idea_modules/
+
+
+# ============================================================
+# IDE - OTHER
+# ============================================================
+*.swp
+*.swo
+*~
+.spyderproject
+.spyproject
+.rope_project_settings/
+.ropeproject
+.projectile
+
+
+# ============================================================
+# OS - WINDOWS
+# ============================================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+
+# ============================================================
+# OS - MACOS
+# ============================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+
+# ============================================================
+# OS - LINUX
+# ============================================================
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+
+# ============================================================
+# DATA FILES (Keep folder structure with .gitkeep)
+# ============================================================
+# Raw data (usually too large for Git)
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/README.md
+
+# Interim data
+data/interim/*
+!data/interim/.gitkeep
+
+# Processed data
+data/processed/*
+!data/processed/.gitkeep
+
+# Sample data (keep small samples for testing)
+# data/sample/  ← Kept in Git (small files)
+
+# Large data files
+*.csv.gz
+*.parquet
+*.feather
+*.hdf5
+*.h5
+*.arrow
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+
+# ============================================================
+# MODEL FILES (Large binaries)
+# ============================================================
+# ML models (usually too large for Git)
+models/*.pkl
+models/*.joblib
+models/*.h5
+models/*.pb
+models/*.onnx
+models/*.pt
+models/*.pth
+models/*.pmml
+models/*.mar
+models/*.bin
+models/*.safetensors
+
+# Keep these files:
+!models/.gitkeep
+!models/README.md
+!models/model_metadata.json
+!models/model_performance.json
+!models/threshold_config.json
+
+# Model backups
+models_backup/
+model_versions/
+
+
+# ============================================================
+# MLFLOW
+# ============================================================
+mlruns/
+mlflow_registry.db
+mlflow.db
+.mlflow/
+
+
+# ============================================================
+# REPORTS
+# ============================================================
+# Keep report structure but ignore generated figures
+# reports/figures/*.png ← Kept (part of your structure)
+
+# Ignore auto-generated report artifacts
+reports/*.pdf
+reports/*.html
+reports/*.docx
+reports/temp/
+
+
+# ============================================================
+# LOGS
+# ============================================================
+# Application logs
+*.log
+logs/
+monitoring/logs/*.log
+monitoring/logs/*.log.*
+
+# Keep log directory structure
+!monitoring/logs/.gitkeep
+
+# Crash logs
+crash.log
+crash.*.log
+
+
+# ============================================================
+# TESTING
+# ============================================================
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.py,cover
+
+# Test outputs
+test-results/
+pytest-results/
+test-output.xml
+junit.xml
+
+# Benchmark results
+.benchmarks/
+
+
+# ============================================================
+# JUPYTER
+# ============================================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Jupyter notebook outputs (optional)
+# *.ipynb  ← Comment out to keep notebooks in Git
+
+
+# ============================================================
+# DOCKER
+# ============================================================
+# Ignore local docker overrides
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Docker volumes
+.docker/
+docker-data/
+
+
+# ============================================================
+# TERRAFORM
+# ============================================================
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Terraform variable files (contain secrets)
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+!variables.tfvars.example
+
+# Terraform plan files
+*.tfplan
+*.plan
+
+# Terraform CLI configuration
+.terraformrc
+terraform.rc
+
+
+# ============================================================
+# KUBERNETES
+# ============================================================
+# Local kubeconfig
+kubeconfig
+kubeconfig.yaml
+.kube/
+
+# Helm
+charts/*.tgz
+
+
+# ============================================================
+# CLOUD PROVIDER
+# ============================================================
+# AWS
+.aws/
+aws-credentials.json
+
+# Azure
+.azure/
+
+# GCP
+.gcloud/
+gcloud-credentials.json
+
+
+# ============================================================
+# MONITORING & OBSERVABILITY
+# ============================================================
+# Prometheus data
+prometheus_data/
+
+# Grafana data
+grafana_data/
+
+# Loki data
+loki_data/
+
+
+# ============================================================
+# NODE.JS (if any frontend uses it)
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+.yarn/
+.pnp/
+.pnp.js
+package-lock.json
+yarn.lock
+
+
+# ============================================================
+# BUILD & DISTRIBUTION
+# ============================================================
+build/
+dist/
+*.egg-info/
+*.egg
+target/
+
+
+# ============================================================
+# BACKUP FILES
+# ============================================================
+*.bak
+*.backup
+*.old
+*.orig
+*.tmp
+*.temp
+*~
+backups/
+
+
+# ============================================================
+# CACHE
+# ============================================================
+.cache/
+*.cache
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+
+# ============================================================
+# TEMPORARY FILES
+# ============================================================
+tmp/
+temp/
+*.tmp
+*.temp
+.tmp/
+.temp/
+
+
+# ============================================================
+# PACKAGE MANAGER LOCKS (Optional)
+# ============================================================
+# Uncomment if you want to ignore lock files
+# poetry.lock
+# Pipfile.lock
+# requirements.lock
+
+
+# ============================================================
+# DOCUMENTATION BUILD
+# ============================================================
+site/
+docs/_build/
+docs/build/
+_build/
+
+
+# ============================================================
+# PROFILING
+# ============================================================
+*.prof
+*.pstats
+.profile-*/
+
+
+# ============================================================
+# STREAMLIT
+# ============================================================
+.streamlit/secrets.toml
+.streamlit/config.toml.local
+
+
+# ============================================================
+# FASTAPI
+# ============================================================
+# Auto-generated OpenAPI spec (optional)
+# openapi.json
+
+
+# ============================================================
+# CELERY
+# ============================================================
+celerybeat-schedule
+celerybeat.pid
+
+
+# ============================================================
+# REDIS
+# ============================================================
+dump.rdb
+appendonly.aof
+
+
+# ============================================================
+# POSTGRESQL
+# ============================================================
+*.dump
+*.sql.gz
+pg_data/
+
+
+# ============================================================
+# SECRETS MANAGEMENT
+# ============================================================
+# HashiCorp Vault
+.vault-token
+vault-token
+
+# 1Password
+.op/
+
+
+# ============================================================
+# SECURITY SCANNING
+# ============================================================
+bandit-report.*
+safety-report.*
+trivy-results.*
+snyk-report.*
+
+
+# ============================================================
+# LOAD TESTING
+# ============================================================
+locust-reports/
+locust-*.csv
+locust-*.html
+
+
+# ============================================================
+# DVC (Data Version Control)
+# ============================================================
+.dvc/tmp
+.dvc/cache
+.dvc/config.local
+
+
+# ============================================================
+# PROJECT-SPECIFIC IGNORES
+# ============================================================
+# Large sample data (over 100 MB)
+data/sample/large_*.csv
+
+# Custom reports
+reports/custom/
+reports/personal/
+
+# Draft notebooks
+notebooks/draft_*
+notebooks/scratch_*
+notebooks/test_*
+
+# Personal notes
+NOTES.md
+TODO.md
+personal_notes/
+
+
+# ============================================================
+# KEEP THESE FILES (Even though matched above)
+# ============================================================
+# Force include important files
+!.gitignore
+!.gitkeep
+!.env.example
+!.dockerignore
+!.editorconfig
+!README.md
+!LICENSE
+!CHANGELOG.md
+!CONTRIBUTING.md
+!requirements.txt
+!setup.py
+!pyproject.toml
+!docker-compose.yml
+!Dockerfile
+!Makefile
+
+# Keep GitHub configs
+!.github/
+!.github/**
+
+# Keep VS Code configs
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+
+# ============================================================
+# END OF .gitignore
+# ============================================================

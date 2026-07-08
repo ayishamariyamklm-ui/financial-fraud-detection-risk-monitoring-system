@@ -1,0 +1,11 @@
+{
+    "step": 1,
+    "type": "TRANSFER",
+    "amount": 181.00,
+    "nameOrig": "C1231006815",
+    "oldbalanceOrg": 181.00,
+    "newbalanceOrig": 0.00,
+    "nameDest": "C1666544295",
+    "oldbalanceDest": 0.00,
+    "newbalanceDest": 0.00
+}

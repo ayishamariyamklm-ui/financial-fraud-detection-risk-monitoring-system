@@ -1,0 +1,299 @@
+# ============================================================
+# Financial Fraud Detection & Risk Monitoring System
+# Logging Configuration (Python logging.config format)
+# ============================================================
+
+version: 1
+disable_existing_loggers: false
+
+# ------------------------------------------------------------
+# FORMATTERS
+# ------------------------------------------------------------
+formatters:
+  # Simple format for console output
+  simple:
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    datefmt: "%Y-%m-%d %H:%M:%S"
+
+  # Detailed format for file logs
+  detailed:
+    format: "%(asctime)s | %(name)-30s | %(levelname)-8s | %(filename)s:%(lineno)d | %(funcName)s() | %(message)s"
+    datefmt: "%Y-%m-%d %H:%M:%S"
+
+  # JSON format for structured logging
+  json:
+    format: '{"timestamp": "%(asctime)s", "logger": "%(name)s", "level": "%(levelname)s", "file": "%(filename)s", "line": %(lineno)d, "function": "%(funcName)s", "message": "%(message)s"}'
+    datefmt: "%Y-%m-%dT%H:%M:%S"
+
+  # API request format
+  api:
+    format: "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+    datefmt: "%Y-%m-%d %H:%M:%S"
+
+# ------------------------------------------------------------
+# HANDLERS
+# ------------------------------------------------------------
+handlers:
+  # Console output (INFO and above)
+  console:
+    class: "logging.StreamHandler"
+    level: "INFO"
+    formatter: "simple"
+    stream: "ext://sys.stdout"
+
+  # Console error output
+  console_error:
+    class: "logging.StreamHandler"
+    level: "ERROR"
+    formatter: "detailed"
+    stream: "ext://sys.stderr"
+
+  # Main application log (rotating)
+  app_file:
+    class: "logging.handlers.RotatingFileHandler"
+    level: "DEBUG"
+    formatter: "detailed"
+    filename: "monitoring/logs/app.log"
+    maxBytes: 10485760  # 10 MB
+    backupCount: 10
+    encoding: "utf-8"
+
+  # Error log
+  error_file:
+    class: "logging.handlers.RotatingFileHandler"
+    level: "ERROR"
+    formatter: "detailed"
+    filename: "monitoring/logs/errors.log"
+    maxBytes: 10485760
+    backupCount: 10
+    encoding: "utf-8"
+
+  # Prediction log
+  prediction_file:
+    class: "logging.handlers.TimedRotatingFileHandler"
+    level: "INFO"
+    formatter: "json"
+    filename: "monitoring/logs/prediction.log"
+    when: "midnight"
+    interval: 1
+    backupCount: 30
+    encoding: "utf-8"
+
+  # Model monitoring log
+  monitoring_file:
+    class: "logging.handlers.TimedRotatingFileHandler"
+    level: "INFO"
+    formatter: "json"
+    filename: "monitoring/logs/model_monitoring.log"
+    when: "H"  # Hourly rotation
+    interval: 1
+    backupCount: 168  # 7 days
+    encoding: "utf-8"
+
+  # Fraud alerts
+  fraud_alerts:
+    class: "logging.handlers.RotatingFileHandler"
+    level: "WARNING"
+    formatter: "json"
+    filename: "monitoring/logs/fraud_alerts.log"
+    maxBytes: 10485760
+    backupCount: 30
+    encoding: "utf-8"
+
+  # Null handler (to disable specific loggers)
+  null:
+    class: "logging.NullHandler"
+
+# ------------------------------------------------------------
+# LOGGERS
+# ------------------------------------------------------------
+loggers:
+  # Root logger
+  root:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+      - "error_file"
+
+  # Backend loggers
+  backend:
+    level: "DEBUG"
+    handlers:
+      - "console"
+      - "app_file"
+      - "error_file"
+    propagate: false
+
+  backend.api:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+    propagate: false
+
+  backend.services.prediction_service:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "prediction_file"
+    propagate: false
+
+  backend.services.fraud_risk_service:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "fraud_alerts"
+    propagate: false
+
+  backend.database:
+    level: "WARNING"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  # ML Pipeline loggers
+  ml_pipeline:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+    propagate: false
+
+  ml_pipeline.training:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+    propagate: false
+
+  ml_pipeline.inference:
+    level: "INFO"
+    handlers:
+      - "prediction_file"
+    propagate: false
+
+  # Frontend loggers
+  frontend:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+    propagate: false
+
+  # Monitoring loggers
+  monitoring:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "monitoring_file"
+    propagate: false
+
+  monitoring.drift_detection:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "monitoring_file"
+    propagate: false
+
+  # Third-party library loggers
+  uvicorn:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+    propagate: false
+
+  uvicorn.access:
+    level: "INFO"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  fastapi:
+    level: "INFO"
+    handlers:
+      - "console"
+    propagate: false
+
+  sqlalchemy:
+    level: "WARNING"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  redis:
+    level: "WARNING"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  celery:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+    propagate: false
+
+  # Suppress noisy loggers
+  urllib3:
+    level: "WARNING"
+    handlers:
+      - "null"
+    propagate: false
+
+  botocore:
+    level: "WARNING"
+    handlers:
+      - "null"
+    propagate: false
+
+  matplotlib:
+    level: "WARNING"
+    handlers:
+      - "null"
+    propagate: false
+
+  # ML libraries
+  sklearn:
+    level: "WARNING"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  xgboost:
+    level: "WARNING"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  lightgbm:
+    level: "WARNING"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  catboost:
+    level: "WARNING"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  tensorflow:
+    level: "ERROR"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  torch:
+    level: "ERROR"
+    handlers:
+      - "app_file"
+    propagate: false
+
+  mlflow:
+    level: "INFO"
+    handlers:
+      - "console"
+      - "app_file"
+    propagate: false

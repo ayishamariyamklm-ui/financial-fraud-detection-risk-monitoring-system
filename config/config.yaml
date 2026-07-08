@@ -1,0 +1,243 @@
+# ============================================================
+# Financial Fraud Detection & Risk Monitoring System
+# Main Application Configuration
+# ============================================================
+
+# ------------------------------------------------------------
+# PROJECT METADATA
+# ------------------------------------------------------------
+project:
+  name: "Financial Fraud Detection & Risk Monitoring System"
+  short_name: "fraud-detection"
+  version: "1.0.0"
+  description: "End-to-end ML system for detecting financial fraud in real-time"
+  author: "Ayisha Mariyam"
+  email: "ayishamariyamklm@gmail.com"
+  license: "MIT"
+  repository: "https://github.com/ayishamariyamklm-ui/financial-fraud-detection-risk-monitoring-system"
+
+# ------------------------------------------------------------
+# ENVIRONMENT
+# ------------------------------------------------------------
+environment:
+  name: "development"  # development, staging, production
+  debug: true
+  timezone: "UTC"
+  seed: 42
+  log_level: "INFO"
+  python_version: "3.11.9"
+
+# ------------------------------------------------------------
+# APPLICATION SETTINGS
+# ------------------------------------------------------------
+app:
+  name: "fraud-detection-api"
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: true
+  max_upload_size_mb: 100
+  request_timeout_seconds: 60
+
+# ------------------------------------------------------------
+# CORS CONFIGURATION
+# ------------------------------------------------------------
+cors:
+  enabled: true
+  allow_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8501"
+    - "http://127.0.0.1:8501"
+    - "http://localhost:80"
+  allow_credentials: true
+  allow_methods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "DELETE"
+    - "OPTIONS"
+  allow_headers:
+    - "*"
+  max_age: 3600
+
+# ------------------------------------------------------------
+# STREAMLIT DASHBOARD
+# ------------------------------------------------------------
+dashboard:
+  name: "🛡️ Fraud Detection Dashboard"
+  host: "0.0.0.0"
+  port: 8501
+  title: "Financial Fraud Detection"
+  theme: "dark"
+  page_icon: "🛡️"
+  layout: "wide"
+  sidebar_state: "expanded"
+  auto_refresh_seconds: 30
+  max_upload_size_mb: 200
+
+# ------------------------------------------------------------
+# DATABASE (PostgreSQL)
+# ------------------------------------------------------------
+database:
+  type: "postgresql"
+  host: "localhost"
+  port: 5432
+  name: "fraud_detection_db"
+  user: "postgres"
+  password: "postgres"  # Override via .env
+  pool_size: 20
+  max_overflow: 10
+  pool_timeout: 30
+  pool_recycle: 3600
+  pool_pre_ping: true
+  echo: false
+
+# ------------------------------------------------------------
+# REDIS (Caching)
+# ------------------------------------------------------------
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null  # Override via .env
+  decode_responses: true
+  max_connections: 50
+  socket_timeout: 5
+  cache_ttl_seconds: 3600  # 1 hour
+  key_prefix: "fraud:"
+
+# ------------------------------------------------------------
+# CELERY (Background Tasks)
+# ------------------------------------------------------------
+celery:
+  broker_url: "redis://localhost:6379/1"
+  result_backend: "redis://localhost:6379/2"
+  task_serializer: "json"
+  result_serializer: "json"
+  accept_content:
+    - "json"
+  timezone: "UTC"
+  enable_utc: true
+  task_time_limit: 300
+  task_soft_time_limit: 240
+  worker_concurrency: 4
+
+# ------------------------------------------------------------
+# SECURITY & AUTHENTICATION
+# ------------------------------------------------------------
+security:
+  secret_key: "your-secret-key-change-in-production"  # Override via .env
+  algorithm: "HS256"
+  access_token_expire_minutes: 30
+  refresh_token_expire_days: 7
+  password_min_length: 8
+  bcrypt_rounds: 12
+  api_key_header: "X-API-Key"
+  api_key: "dev-api-key-change-me"  # Override via .env
+
+# ------------------------------------------------------------
+# FRAUD DETECTION BUSINESS RULES
+# ------------------------------------------------------------
+fraud_detection:
+  # Risk score thresholds
+  risk_thresholds:
+    low_risk: 0.3
+    medium_risk: 0.5
+    high_risk: 0.7
+    critical_risk: 0.9
+
+  # Transaction limits (in USD)
+  transaction_limits:
+    max_single_transaction: 200000
+    max_daily_transactions: 500000
+    suspicious_amount_threshold: 100000
+    micro_transaction_threshold: 1
+    auto_block_amount: 1000000
+
+  # Alert configuration
+  alerts:
+    enable_email: true
+    enable_sms: false
+    enable_slack: true
+    critical_threshold: 0.85
+    alert_cooldown_minutes: 15
+
+  # Fraud types to monitor
+  fraud_types:
+    - "CASH_OUT"
+    - "TRANSFER"
+    - "PAYMENT"
+    - "DEBIT"
+    - "CASH_IN"
+
+# ------------------------------------------------------------
+# MLFLOW EXPERIMENT TRACKING
+# ------------------------------------------------------------
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_name: "fraud_detection_experiments"
+  artifact_location: "./mlruns"
+  registry_uri: "sqlite:///mlflow_registry.db"
+  default_model_name: "fraud_detection_model"
+
+# ------------------------------------------------------------
+# FEATURE FLAGS
+# ------------------------------------------------------------
+feature_flags:
+  enable_shap_explanations: true
+  enable_batch_predictions: true
+  enable_real_time_alerts: true
+  enable_ab_testing: false
+  enable_auto_retraining: false
+  enable_model_versioning: true
+  enable_kafka_integration: false
+  enable_advanced_visualizations: true
+
+# ------------------------------------------------------------
+# THIRD-PARTY INTEGRATIONS
+# ------------------------------------------------------------
+integrations:
+  # Slack
+  slack:
+    enabled: false
+    webhook_url: null  # Override via .env
+    channel: "#fraud-alerts"
+    username: "FraudBot"
+    icon_emoji: ":shield:"
+
+  # Email (SMTP)
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    use_tls: true
+    from_email: "noreply@frauddetection.com"
+    from_name: "Fraud Detection System"
+
+  # AWS
+  aws:
+    enabled: false
+    region: "us-east-1"
+    s3_bucket: "fraud-detection-models"
+    access_key_id: null  # Override via .env
+    secret_access_key: null  # Override via .env
+
+  # Sentry (Error Tracking)
+  sentry:
+    enabled: false
+    dsn: null  # Override via .env
+    environment: "development"
+    traces_sample_rate: 0.1
+
+# ------------------------------------------------------------
+# DOCS
+# ------------------------------------------------------------
+docs:
+  enabled: true
+  swagger_ui_path: "/docs"
+  redoc_path: "/redoc"
+  openapi_url: "/openapi.json"
+  contact:
+    name: "Ayisha Mariyam"
+    email: "ayishamariyamklm@gmail.com"
+    url: "https://github.com/ayishamariyamklm-ui"

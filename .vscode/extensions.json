@@ -1,0 +1,24 @@
+{
+    "recommendations": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.black-formatter",
+        "ms-python.debugpy",
+        "ms-toolsai.jupyter",
+        "ms-toolsai.jupyter-keymap",
+        "ms-toolsai.jupyter-renderers",
+        "eamodio.gitlens",
+        "ms-azuretools.vscode-docker",
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        "hashicorp.terraform",
+        "redhat.vscode-yaml",
+        "esbenp.prettier-vscode",
+        "njpwerner.autodocstring",
+        "KevinRose.vsc-python-indent",
+        "VisualStudioExptTeam.vscodeintellicode",
+        "usernamehw.errorlens",
+        "mechatroner.rainbow-csv",
+        "rangav.vscode-thunder-client",
+        "mhutchie.git-graph"
+    ]
+}

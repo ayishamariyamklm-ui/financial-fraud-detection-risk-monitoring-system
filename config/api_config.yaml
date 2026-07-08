@@ -1,0 +1,697 @@
+# ============================================================
+# Financial Fraud Detection & Risk Monitoring System
+# API-Specific Configuration
+# ============================================================
+
+# ------------------------------------------------------------
+# API METADATA
+# ------------------------------------------------------------
+api:
+  name: "Fraud Detection API"
+  version: "1.0.0"
+  description: "Real-time financial fraud detection API using ML"
+  title: "🛡️ Financial Fraud Detection API"
+  contact:
+    name: "API Support Team"
+    email: "api-support@example.com"
+    url: "https://github.com/yourusername/financial-fraud-detection-risk-monitoring-system"
+  license:
+    name: "MIT"
+    url: "https://opensource.org/licenses/MIT"
+  terms_of_service: "https://example.com/terms/"
+  openapi_version: "3.1.0"
+
+# ------------------------------------------------------------
+# SERVER CONFIGURATION
+# ------------------------------------------------------------
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  worker_class: "uvicorn.workers.UvicornWorker"
+  reload: true
+  root_path: ""
+  proxy_headers: true
+  forwarded_allow_ips: "*"
+  server_header: false
+  date_header: true
+  access_log: true
+  use_colors: true
+
+  # Advanced server settings
+  backlog: 2048
+  limit_concurrency: 1000
+  limit_max_requests: 10000
+  timeout_keep_alive: 5
+  timeout_notify: 60
+  timeout_graceful_shutdown: 30
+
+# ------------------------------------------------------------
+# API VERSIONING
+# ------------------------------------------------------------
+versioning:
+  enabled: true
+  default_version: "v1"
+  supported_versions:
+    - "v1"
+  deprecated_versions: []
+  version_header: "X-API-Version"
+  version_in_path: false
+  path_prefix: "/v1"
+
+# ------------------------------------------------------------
+# ENDPOINTS CONFIGURATION
+# ------------------------------------------------------------
+endpoints:
+  # Base paths
+  base_path: ""
+  api_prefix: "/api"
+  docs_url: "/docs"
+  redoc_url: "/redoc"
+  openapi_url: "/openapi.json"
+  swagger_ui_oauth2_redirect_url: "/docs/oauth2-redirect"
+
+  # Health check endpoints
+  health:
+    enabled: true
+    base_path: "/health"
+    endpoints:
+      main: "/health"
+      liveness: "/health/live"
+      readiness: "/health/ready"
+      startup: "/health/startup"
+      detailed: "/health/detailed"
+
+  # Prediction endpoints
+  prediction:
+    enabled: true
+    base_path: "/predict"
+    endpoints:
+      single: "/predict"
+      batch: "/predict/batch"
+      async: "/predict/async"
+      explain: "/predict/explain"
+    max_batch_size: 1000
+    min_batch_size: 1
+    timeout_seconds: 30
+    max_amount: 1000000000
+    min_amount: 0
+    include_explanation_default: false
+
+  # Model info endpoints
+  model:
+    enabled: true
+    base_path: "/model"
+    endpoints:
+      info: "/model/info"
+      performance: "/model/performance"
+      threshold: "/model/threshold"
+      features: "/model/features"
+      versions: "/model/versions"
+      metadata: "/model/metadata"
+
+  # Monitoring endpoints
+  monitoring:
+    enabled: true
+    base_path: "/monitoring"
+    endpoints:
+      metrics: "/monitoring/metrics"
+      status: "/monitoring/status"
+      config: "/monitoring/config"
+      alerts: "/monitoring/alerts"
+      drift: "/monitoring/drift"
+
+  # Prometheus metrics
+  prometheus:
+    enabled: true
+    endpoint: "/metrics"
+
+  # Admin endpoints (protected)
+  admin:
+    enabled: false
+    base_path: "/admin"
+    endpoints:
+      reload_model: "/admin/reload-model"
+      clear_cache: "/admin/clear-cache"
+      shutdown: "/admin/shutdown"
+
+# ------------------------------------------------------------
+# REQUEST/RESPONSE LIMITS
+# ------------------------------------------------------------
+limits:
+  # Request limits
+  max_request_size_mb: 100
+  max_json_size_mb: 10
+  max_form_size_mb: 100
+  max_upload_size_mb: 100
+  max_query_string_length: 8192
+  max_header_size: 8192
+
+  # Response limits
+  max_response_size_mb: 100
+
+  # Timeout limits
+  request_timeout_seconds: 60
+  read_timeout_seconds: 30
+  write_timeout_seconds: 30
+  connection_timeout_seconds: 10
+  keep_alive_timeout: 5
+
+  # Concurrency limits
+  max_concurrent_requests: 1000
+  max_connections: 500
+
+# ------------------------------------------------------------
+# RATE LIMITING
+# ------------------------------------------------------------
+rate_limiting:
+  enabled: true
+  storage: "redis"  # memory, redis
+  strategy: "sliding_window"  # fixed_window, sliding_window, token_bucket
+
+  # Default rate limits (per IP)
+  default_limit: "100/minute"
+  default_burst: 20
+
+  # Endpoint-specific limits
+  endpoints:
+    prediction: "60/minute"
+    batch_prediction: "10/minute"
+    model_info: "300/minute"
+    monitoring: "60/minute"
+    health: "unlimited"
+    docs: "unlimited"
+    admin: "10/minute"
+
+  # User-tier limits
+  tiers:
+    free: "100/minute"
+    basic: "1000/minute"
+    premium: "10000/minute"
+    enterprise: "unlimited"
+
+  # Rate limit headers (returned in response)
+  headers:
+    limit: "X-RateLimit-Limit"
+    remaining: "X-RateLimit-Remaining"
+    reset: "X-RateLimit-Reset"
+    retry_after: "Retry-After"
+
+  # Response when limit exceeded
+  exceeded_response:
+    status_code: 429
+    message: "Rate limit exceeded. Try again later."
+
+# ------------------------------------------------------------
+# AUTHENTICATION & AUTHORIZATION
+# ------------------------------------------------------------
+authentication:
+  # Global settings
+  enabled: true
+  require_authentication: false  # Set true in production
+  auth_methods:
+    - "api_key"
+    - "jwt"
+
+  # API Key authentication
+  api_key:
+    enabled: true
+    header_name: "X-API-Key"
+    query_param_name: "api_key"
+    allowed_in_query: false
+    allowed_in_body: false
+    key_length: 32
+    key_prefix: "fd_"
+
+  # JWT authentication
+  jwt:
+    enabled: true
+    algorithm: "HS256"
+    access_token_expire_minutes: 30
+    refresh_token_expire_days: 7
+    issuer: "fraud-detection-api"
+    audience: "fraud-detection-users"
+    verify_signature: true
+    verify_expiration: true
+    leeway_seconds: 10
+
+  # OAuth2 (future)
+  oauth2:
+    enabled: false
+    authorization_url: "/oauth/authorize"
+    token_url: "/oauth/token"
+    scopes:
+      read: "Read fraud predictions"
+      write: "Make fraud predictions"
+      admin: "Admin access"
+
+  # Basic Auth (for internal use)
+  basic_auth:
+    enabled: false
+    realm: "Fraud Detection API"
+
+# ------------------------------------------------------------
+# CORS CONFIGURATION
+# ------------------------------------------------------------
+cors:
+  enabled: true
+  allow_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8501"
+    - "http://127.0.0.1:8501"
+    - "http://localhost:80"
+    - "http://frontend:8501"
+  allow_origin_regex: null
+  allow_credentials: true
+  allow_methods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "PATCH"
+    - "DELETE"
+    - "OPTIONS"
+    - "HEAD"
+  allow_headers:
+    - "*"
+  expose_headers:
+    - "X-RateLimit-Limit"
+    - "X-RateLimit-Remaining"
+    - "X-RateLimit-Reset"
+    - "X-API-Version"
+    - "X-Request-ID"
+  max_age: 3600
+
+# ------------------------------------------------------------
+# SECURITY HEADERS
+# ------------------------------------------------------------
+security_headers:
+  enabled: true
+  headers:
+    X-Content-Type-Options: "nosniff"
+    X-Frame-Options: "DENY"
+    X-XSS-Protection: "1; mode=block"
+    Strict-Transport-Security: "max-age=31536000; includeSubDomains; preload"
+    Content-Security-Policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+    Referrer-Policy: "strict-origin-when-cross-origin"
+    Permissions-Policy: "geolocation=(), microphone=(), camera=()"
+    X-Permitted-Cross-Domain-Policies: "none"
+    Cross-Origin-Embedder-Policy: "require-corp"
+    Cross-Origin-Opener-Policy: "same-origin"
+    Cross-Origin-Resource-Policy: "same-site"
+
+# ------------------------------------------------------------
+# REQUEST VALIDATION
+# ------------------------------------------------------------
+validation:
+  strict_mode: true
+  validate_all_requests: true
+  fail_on_unknown_fields: false
+
+  # Transaction validation
+  transaction:
+    max_amount: 1000000000
+    min_amount: 0
+    max_step: 744
+    min_step: 0
+    max_balance: 100000000000
+    valid_types:
+      - "CASH_IN"
+      - "CASH_OUT"
+      - "DEBIT"
+      - "PAYMENT"
+      - "TRANSFER"
+    max_customer_id_length: 20
+    min_customer_id_length: 1
+
+  # Batch validation
+  batch:
+    min_size: 1
+    max_size: 1000
+    parallel_processing: true
+    max_workers: 4
+
+  # Data type coercion
+  type_coercion:
+    enabled: true
+    strict: false
+
+# ------------------------------------------------------------
+# RESPONSE CONFIGURATION
+# ------------------------------------------------------------
+response:
+  # Response format
+  default_content_type: "application/json"
+  pretty_print: false
+  include_timestamp: true
+  include_request_id: true
+  include_version: true
+
+  # Response wrapping
+  wrap_responses: false
+  wrapper_key: "data"
+
+  # Error responses
+  errors:
+    include_details: true
+    include_stack_trace: false  # Set true only in development
+    include_path: true
+    include_request_id: true
+    include_timestamp: true
+    format: "json"
+
+  # Success response metadata
+  success:
+    include_metadata: true
+    metadata_key: "meta"
+
+  # Compression
+  compression:
+    enabled: true
+    minimum_size: 1024
+    level: 6
+    formats:
+      - "gzip"
+      - "deflate"
+      - "br"
+
+# ------------------------------------------------------------
+# CACHING
+# ------------------------------------------------------------
+caching:
+  enabled: true
+  backend: "redis"  # memory, redis, memcached
+  default_ttl_seconds: 300
+  key_prefix: "api_cache:"
+
+  # Endpoint-specific caching
+  endpoints:
+    model_info: 3600           # 1 hour
+    model_performance: 3600     # 1 hour
+    monitoring_config: 1800     # 30 min
+    prediction: 60              # 1 min (short - data changes)
+    health: 5                   # 5 seconds
+    metrics: 15                 # 15 seconds
+
+  # Cache control
+  cache_control:
+    respect_request_headers: true
+    default_max_age: 300
+    private_endpoints:
+      - "/predict"
+      - "/admin"
+
+  # Cache invalidation
+  invalidation:
+    on_model_update: true
+    on_config_change: true
+    manual_endpoint: "/admin/clear-cache"
+
+# ------------------------------------------------------------
+# METRICS & OBSERVABILITY
+# ------------------------------------------------------------
+metrics:
+  enabled: true
+  prometheus_enabled: true
+  metrics_path: "/metrics"
+
+  # Custom metrics to track
+  track_predictions: true
+  track_latency: true
+  track_errors: true
+  track_users: true
+  track_endpoints: true
+  track_status_codes: true
+  track_request_size: true
+  track_response_size: true
+
+  # Histograms (buckets in seconds)
+  latency_buckets:
+    - 0.005
+    - 0.01
+    - 0.025
+    - 0.05
+    - 0.1
+    - 0.25
+    - 0.5
+    - 1.0
+    - 2.5
+    - 5.0
+    - 10.0
+
+  # Labels
+  labels:
+    - "method"
+    - "endpoint"
+    - "status_code"
+    - "user_tier"
+
+# ------------------------------------------------------------
+# LOGGING
+# ------------------------------------------------------------
+logging:
+  log_requests: true
+  log_responses: false
+  log_headers: false
+  log_body: false  # Only in debug mode
+
+  # Log levels
+  request_log_level: "INFO"
+  response_log_level: "DEBUG"
+  error_log_level: "ERROR"
+
+  # Excluded paths (won't be logged)
+  excluded_paths:
+    - "/health"
+    - "/health/live"
+    - "/health/ready"
+    - "/metrics"
+    - "/favicon.ico"
+    - "/docs"
+    - "/redoc"
+
+  # Sensitive fields to mask
+  sensitive_fields:
+    - "password"
+    - "api_key"
+    - "token"
+    - "secret"
+    - "credit_card"
+    - "ssn"
+
+  # Correlation ID
+  correlation_id:
+    enabled: true
+    header_name: "X-Correlation-ID"
+    generate_if_missing: true
+
+# ------------------------------------------------------------
+# WEBHOOKS
+# ------------------------------------------------------------
+webhooks:
+  enabled: false
+  timeout_seconds: 10
+  retry_attempts: 3
+  retry_delay_seconds: 5
+  retry_backoff: "exponential"  # linear, exponential
+  max_payload_size_mb: 5
+
+  # Signature verification
+  signature:
+    enabled: true
+    algorithm: "sha256"
+    header_name: "X-Webhook-Signature"
+
+  # Configured webhook events
+  events:
+    fraud_detected:
+      enabled: false
+      url: null  # Override via .env
+      events:
+        - "fraud.detected"
+        - "fraud.critical"
+
+    high_risk_transaction:
+      enabled: false
+      url: null
+      events:
+        - "risk.high"
+        - "risk.critical"
+
+    model_drift:
+      enabled: false
+      url: null
+      events:
+        - "model.drift"
+        - "model.performance_drop"
+
+    system_alert:
+      enabled: false
+      url: null
+      events:
+        - "system.error"
+        - "system.warning"
+
+# ------------------------------------------------------------
+# BACKGROUND TASKS
+# ------------------------------------------------------------
+background_tasks:
+  enabled: true
+  backend: "celery"  # celery, asyncio
+  max_workers: 10
+  queue_size: 1000
+  timeout_seconds: 300
+
+  # Task priorities
+  priorities:
+    critical: 10
+    high: 7
+    normal: 5
+    low: 3
+
+  # Retry configuration
+  retry:
+    max_attempts: 3
+    delay_seconds: 5
+    backoff_multiplier: 2
+
+# ------------------------------------------------------------
+# CIRCUIT BREAKER
+# ------------------------------------------------------------
+circuit_breaker:
+  enabled: true
+
+  # Model service circuit breaker
+  model_service:
+    failure_threshold: 5
+    recovery_timeout_seconds: 60
+    expected_exception:
+      - "ModelNotLoadedException"
+      - "TimeoutError"
+
+  # Database circuit breaker
+  database:
+    failure_threshold: 3
+    recovery_timeout_seconds: 30
+    expected_exception:
+      - "ConnectionError"
+      - "OperationalError"
+
+  # Redis circuit breaker
+  redis:
+    failure_threshold: 5
+    recovery_timeout_seconds: 30
+
+# ------------------------------------------------------------
+# API DOCUMENTATION (OpenAPI/Swagger)
+# ------------------------------------------------------------
+documentation:
+  enabled: true
+
+  # Swagger UI
+  swagger_ui:
+    enabled: true
+    path: "/docs"
+    title: "🛡️ Fraud Detection API - Swagger UI"
+    theme: "default"  # default, dark
+    display_request_duration: true
+    filter: true
+    doc_expansion: "list"  # list, full, none
+    default_models_expand_depth: 2
+
+  # ReDoc
+  redoc:
+    enabled: true
+    path: "/redoc"
+    title: "🛡️ Fraud Detection API - ReDoc"
+
+  # OpenAPI schema
+  openapi:
+    path: "/openapi.json"
+    schema_version: "3.1.0"
+
+  # Tags
+  tags:
+    - name: "Health"
+      description: "Health check endpoints"
+    - name: "Prediction"
+      description: "Fraud prediction endpoints"
+    - name: "Batch Prediction"
+      description: "Batch prediction endpoints"
+    - name: "Model Info"
+      description: "Model information endpoints"
+    - name: "Monitoring"
+      description: "System monitoring endpoints"
+
+  # Security schemes
+  security:
+    - api_key: []
+    - bearer_auth: []
+
+# ------------------------------------------------------------
+# ERROR HANDLING
+# ------------------------------------------------------------
+error_handling:
+  # Custom error codes
+  error_codes:
+    validation_error: "ERR_VALIDATION"
+    authentication_error: "ERR_AUTH"
+    authorization_error: "ERR_FORBIDDEN"
+    not_found: "ERR_NOT_FOUND"
+    rate_limit: "ERR_RATE_LIMIT"
+    server_error: "ERR_SERVER"
+    model_error: "ERR_MODEL"
+    database_error: "ERR_DATABASE"
+
+  # HTTP status code mapping
+  status_codes:
+    validation_error: 422
+    authentication_error: 401
+    authorization_error: 403
+    not_found: 404
+    rate_limit: 429
+    server_error: 500
+    model_error: 503
+    database_error: 503
+
+  # Default error responses
+  default_responses:
+    include_error_code: true
+    include_message: true
+    include_details: true
+    include_timestamp: true
+    include_request_id: true
+
+# ------------------------------------------------------------
+# DEVELOPMENT
+# ------------------------------------------------------------
+development:
+  auto_reload: true
+  debug_mode: false
+  enable_test_endpoints: false
+  mock_responses: false
+  profiling_enabled: false
+
+  # Development-only endpoints
+  dev_endpoints:
+    - "/dev/reset-db"
+    - "/dev/mock-data"
+    - "/dev/debug-info"
+
+# ------------------------------------------------------------
+# PRODUCTION
+# ------------------------------------------------------------
+production:
+  # Security overrides for production
+  strict_https: true
+  hide_docs: false  # Set true to hide /docs in production
+  require_api_key: true
+  disable_debug_endpoints: true
+
+  # Performance
+  connection_pool_size: 100
+  worker_max_requests: 10000
+  worker_max_requests_jitter: 1000
+
+  # Monitoring
+  detailed_error_reporting: false
+  sanitize_error_messages: true

@@ -1,0 +1,46 @@
+name: 🤖 Model Training
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_size: { description: "Sample size", default: "500000", type: string }
+      register: { description: "Register to MLflow", default: true, type: boolean }
+  schedule:
+    - cron: "0 2 * * 0"
+
+env:
+  PYTHON_VERSION: "3.11.9"
+
+jobs:
+  train:
+    name: 🎓 Train Models
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip }
+      - run: pip install -r requirements.txt --use-deprecated=legacy-resolver
+      - name: Get dataset
+        run: |
+          mkdir -p data/raw
+          python -c "
+          import numpy as np, pandas as pd
+          np.random.seed(42); n=100000
+          df = pd.DataFrame({'step':np.random.randint(1,744,n),'type':np.random.choice(['CASH_IN','CASH_OUT','DEBIT','PAYMENT','TRANSFER'],n),'amount':np.random.exponential(5000,n),'nameOrig':[f'C{i}' for i in range(n)],'oldbalanceOrg':np.random.exponential(10000,n),'newbalanceOrig':np.random.exponential(10000,n),'nameDest':[f'C{i}' for i in range(n,n*2)],'oldbalanceDest':np.random.exponential(10000,n),'newbalanceDest':np.random.exponential(10000,n),'isFraud':np.random.binomial(1,0.03,n),'isFlaggedFraud':np.random.binomial(1,0.001,n)})
+          df.to_csv('data/raw/Synthetic_Financial_datasets_log.csv',index=False)
+          print(f'Created: {len(df)} rows')
+          "
+      - run: python scripts/run_data_pipeline.py --sample-size ${{ inputs.sample_size || '100000' }}
+        env: { PYTHONPATH: "." }
+      - run: python scripts/run_feature_engineering.py
+        env: { PYTHONPATH: "." }
+      - run: python scripts/train_all_models.py
+        env: { PYTHONPATH: "." }
+      - run: python scripts/evaluate_models.py
+        env: { PYTHONPATH: "." }
+      - uses: actions/upload-artifact@v4
+        with: { name: models, path: "models/*.pkl\nmodels/*.json", retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports, path: "reports/figures/*.png\nreports/*.md", retention-days: 30 }

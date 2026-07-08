@@ -1,0 +1,67 @@
+global:
+  enabled: true
+  environment: development
+
+channels:
+  console:
+    enabled: true
+  file:
+    enabled: true
+    path: monitoring/logs/fraud_alerts.log
+  email:
+    enabled: false
+    smtp_server: smtp.gmail.com
+    smtp_port: 587
+  slack:
+    enabled: false
+    webhook_url: null
+    channel: "#fraud-alerts"
+
+severity_levels:
+  info:
+    icon: "ℹ️"
+    channels: [console]
+  warning:
+    icon: "⚠️"
+    channels: [console, file]
+  high:
+    icon: "🚨"
+    channels: [console, file, email, slack]
+  critical:
+    icon: "🛑"
+    channels: [console, file, email, slack]
+
+rules:
+  high_fraud:
+    enabled: true
+    severity: high
+    condition: "fraud_probability >= 0.85"
+    cooldown_minutes: 5
+
+  critical_amount:
+    enabled: true
+    severity: critical
+    condition: "amount > 100000 AND fraud_probability >= 0.7"
+    cooldown_minutes: 1
+
+  model_drop:
+    enabled: true
+    severity: warning
+    condition: "roc_auc < 0.85"
+    cooldown_minutes: 60
+
+  data_drift:
+    enabled: true
+    severity: warning
+    condition: "drift_score > 0.5"
+    cooldown_minutes: 240
+
+  api_latency:
+    enabled: true
+    severity: warning
+    condition: "p95_latency_ms > 500"
+    cooldown_minutes: 10
+
+cooldown:
+  default_minutes: 5
+  max_alerts_per_hour: 50

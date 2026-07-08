@@ -1,0 +1,364 @@
+# ============================================================
+# Financial Fraud Detection & Risk Monitoring System
+# Machine Learning Model Configuration
+# ============================================================
+
+# ------------------------------------------------------------
+# GLOBAL SETTINGS
+# ------------------------------------------------------------
+global:
+  random_seed: 42
+  n_jobs: -1  # Use all CPU cores
+  verbose: 1
+  target_column: "isFraud"
+  id_columns:
+    - "nameOrig"
+    - "nameDest"
+  drop_columns:
+    - "isFlaggedFraud"
+
+# ------------------------------------------------------------
+# DATA SPLITTING
+# ------------------------------------------------------------
+data_splitting:
+  test_size: 0.15
+  validation_size: 0.15
+  train_size: 0.70
+  stratify: true
+  shuffle: true
+  random_state: 42
+
+# ------------------------------------------------------------
+# CLASS IMBALANCE HANDLING
+# ------------------------------------------------------------
+imbalance_handling:
+  strategy: "smote"  # smote, adasyn, undersample, class_weight, none
+  sampling_ratio: 0.1  # Fraud:Normal ratio after resampling
+  smote:
+    k_neighbors: 5
+    random_state: 42
+  adasyn:
+    n_neighbors: 5
+    random_state: 42
+  class_weight: "balanced"
+
+# ------------------------------------------------------------
+# FEATURE ENGINEERING
+# ------------------------------------------------------------
+feature_engineering:
+  # Numerical features
+  numerical_features:
+    - "amount"
+    - "oldbalanceOrg"
+    - "newbalanceOrig"
+    - "oldbalanceDest"
+    - "newbalanceDest"
+    - "step"
+
+  # Categorical features
+  categorical_features:
+    - "type"
+
+  # Engineered features
+  create_features:
+    balance_features: true
+    time_features: true
+    transaction_features: true
+    customer_behavior_features: true
+    ratio_features: true
+
+  # Scaling
+  scaling:
+    method: "standard"  # standard, minmax, robust, none
+    exclude_columns:
+      - "isFraud"
+
+  # Encoding
+  encoding:
+    method: "onehot"  # onehot, label, target, ordinal
+    handle_unknown: "ignore"
+
+  # Feature selection
+  feature_selection:
+    enabled: false
+    method: "mutual_info"
+    n_features: 20
+    threshold: 0.01
+
+# ------------------------------------------------------------
+# LOGISTIC REGRESSION
+# ------------------------------------------------------------
+logistic_regression:
+  enabled: true
+  params:
+    penalty: "l2"
+    C: 1.0
+    solver: "lbfgs"
+    max_iter: 1000
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: -1
+
+# ------------------------------------------------------------
+# RANDOM FOREST
+# ------------------------------------------------------------
+random_forest:
+  enabled: true
+  params:
+    n_estimators: 200
+    max_depth: 15
+    min_samples_split: 5
+    min_samples_leaf: 2
+    max_features: "sqrt"
+    bootstrap: true
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: -1
+
+# ------------------------------------------------------------
+# XGBOOST
+# ------------------------------------------------------------
+xgboost:
+  enabled: true
+  params:
+    objective: "binary:logistic"
+    eval_metric: "auc"
+    learning_rate: 0.1
+    n_estimators: 300
+    max_depth: 8
+    min_child_weight: 1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    gamma: 0
+    reg_alpha: 0
+    reg_lambda: 1
+    scale_pos_weight: 99  # For imbalanced classes
+    random_state: 42
+    n_jobs: -1
+    tree_method: "hist"
+
+# ------------------------------------------------------------
+# LIGHTGBM
+# ------------------------------------------------------------
+lightgbm:
+  enabled: true
+  params:
+    objective: "binary"
+    metric: "auc"
+    boosting_type: "gbdt"
+    learning_rate: 0.05
+    num_leaves: 63
+    max_depth: -1
+    min_child_samples: 20
+    n_estimators: 300
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0
+    reg_lambda: 1
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: -1
+    verbose: -1
+
+# ------------------------------------------------------------
+# CATBOOST
+# ------------------------------------------------------------
+catboost:
+  enabled: false  # Enable if needed
+  params:
+    iterations: 300
+    learning_rate: 0.1
+    depth: 8
+    l2_leaf_reg: 3
+    class_weights:
+      - 1
+      - 99
+    random_seed: 42
+    verbose: 0
+
+# ------------------------------------------------------------
+# ISOLATION FOREST (Anomaly Detection)
+# ------------------------------------------------------------
+isolation_forest:
+  enabled: true
+  params:
+    n_estimators: 100
+    max_samples: "auto"
+    contamination: 0.01
+    max_features: 1.0
+    bootstrap: false
+    random_state: 42
+    n_jobs: -1
+
+# ------------------------------------------------------------
+# HYPERPARAMETER TUNING (OPTUNA)
+# ------------------------------------------------------------
+hyperparameter_tuning:
+  enabled: false
+  framework: "optuna"
+  n_trials: 50
+  timeout_seconds: 3600
+  direction: "maximize"
+  metric: "roc_auc"
+  cv_folds: 5
+
+# ------------------------------------------------------------
+# CROSS-VALIDATION
+# ------------------------------------------------------------
+cross_validation:
+  enabled: true
+  method: "stratified_kfold"
+  n_splits: 5
+  shuffle: true
+  random_state: 42
+  scoring:
+    - "roc_auc"
+    - "precision"
+    - "recall"
+    - "f1"
+
+# ------------------------------------------------------------
+# MODEL EVALUATION
+# ------------------------------------------------------------
+evaluation:
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "roc_auc"
+    - "pr_auc"
+    - "confusion_matrix"
+    - "classification_report"
+
+  primary_metric: "roc_auc"
+
+  # Minimum acceptable performance
+  minimum_thresholds:
+    roc_auc: 0.85
+    precision: 0.75
+    recall: 0.70
+    f1_score: 0.75
+
+# ------------------------------------------------------------
+# THRESHOLD OPTIMIZATION
+# ------------------------------------------------------------
+threshold_optimization:
+  enabled: true
+  method: "f1_score"  # f1_score, precision_recall, youden, cost_based
+  default_threshold: 0.5
+  threshold_range: [0.1, 0.9]
+  step_size: 0.01
+
+  costs:
+    false_positive_cost: 10
+    false_negative_cost: 100
+
+# ------------------------------------------------------------
+# MODEL EXPLAINABILITY
+# ------------------------------------------------------------
+explainability:
+  shap:
+    enabled: true
+    explainer_type: "auto"  # tree, kernel, deep, linear, auto
+    max_display: 20
+    sample_size: 500
+    plot_types:
+      - "summary"
+      - "bar"
+      - "waterfall"
+      - "dependence"
+
+  lime:
+    enabled: false
+    num_features: 10
+    num_samples: 5000
+
+# ------------------------------------------------------------
+# DEEP LEARNING (Optional)
+# ------------------------------------------------------------
+deep_learning:
+  # TensorFlow
+  tensorflow:
+    enabled: false
+    layers:
+      - units: 128
+        activation: "relu"
+        dropout: 0.3
+      - units: 64
+        activation: "relu"
+        dropout: 0.2
+    optimizer: "adam"
+    loss: "binary_crossentropy"
+    metrics:
+      - "accuracy"
+      - "AUC"
+    epochs: 50
+    batch_size: 128
+    early_stopping_patience: 5
+
+  # PyTorch
+  pytorch:
+    enabled: false
+    hidden_dims:
+      - 128
+      - 64
+    dropout: 0.3
+    optimizer: "adam"
+    learning_rate: 0.001
+    epochs: 50
+    batch_size: 128
+
+# ------------------------------------------------------------
+# MODEL SELECTION
+# ------------------------------------------------------------
+model_selection:
+  # Models to train and compare
+  models_to_train:
+    - "logistic_regression"
+    - "random_forest"
+    - "xgboost"
+    - "lightgbm"
+    - "isolation_forest"
+
+  # Best model criteria
+  best_model_criteria: "roc_auc"
+  save_all_models: false
+  save_best_only: true
+
+# ------------------------------------------------------------
+# INFERENCE CONFIGURATION
+# ------------------------------------------------------------
+inference:
+  batch_size: 1000
+  max_workers: 4
+  cache_predictions: true
+  cache_ttl_seconds: 300
+  return_probabilities: true
+  return_shap_values: false
+  timeout_seconds: 30
+
+# ------------------------------------------------------------
+# MODEL MONITORING
+# ------------------------------------------------------------
+monitoring:
+  performance_check_interval_hours: 24
+  drift_check_interval_hours: 6
+
+  performance_thresholds:
+    accuracy_drop: 0.05
+    precision_drop: 0.05
+    recall_drop: 0.10
+    roc_auc_drop: 0.05
+
+  drift_thresholds:
+    psi: 0.2
+    kl_divergence: 0.5
+    jensen_shannon: 0.3
+    ks_test_p_value: 0.05
+
+  retraining:
+    enabled: false
+    trigger_on_drift: true
+    trigger_on_performance_drop: true
+    minimum_new_samples: 10000

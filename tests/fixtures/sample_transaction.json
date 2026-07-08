@@ -1,0 +1,11 @@
+{
+    "step": 100,
+    "type": "PAYMENT",
+    "amount": 50.50,
+    "nameOrig": "C1000000001",
+    "oldbalanceOrg": 5000.00,
+    "newbalanceOrig": 4949.50,
+    "nameDest": "M2000000001",
+    "oldbalanceDest": 0.00,
+    "newbalanceDest": 0.00
+}

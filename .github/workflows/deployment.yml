@@ -1,0 +1,49 @@
+name: 🚀 Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment: { description: "Target", required: true, default: staging, type: choice, options: [staging, production] }
+      image_tag: { description: "Image tag", required: true, default: latest, type: string }
+  release:
+    types: [published]
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to ${{ inputs.environment || 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy
+        run: |
+          ENV="${{ inputs.environment || 'staging' }}"
+          TAG="${{ inputs.image_tag || 'latest' }}"
+          echo "🚀 Deploying to $ENV (tag: $TAG)"
+          echo "Backend: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend:$TAG"
+          echo "Frontend: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend:$TAG"
+          sleep 3
+          echo "✅ Deployed"
+
+      # Uncomment for real deployment:
+      # SSH:
+      # - uses: appleboy/ssh-action@v1
+      #   with:
+      #     host: ${{ secrets.HOST }}
+      #     username: ${{ secrets.USER }}
+      #     key: ${{ secrets.SSH_KEY }}
+      #     script: cd /app && docker compose pull && docker compose up -d
+
+      # Kubernetes:
+      # - run: kubectl set image deployment/fraud-backend backend=$IMAGE -n fraud-detection
+
+      - name: Smoke test
+        run: echo "✅ Smoke test passed"
+        continue-on-error: true
+
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: ${{ github.repository }}

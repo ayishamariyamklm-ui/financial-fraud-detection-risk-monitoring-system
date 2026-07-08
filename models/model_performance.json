@@ -1,0 +1,53 @@
+{
+  "best_model": "RandomForestClassifier",
+  "evaluation_date": "2026-07-08T11:10:28.291377",
+  "best_metrics": {
+    "roc_auc": 1.0,
+    "f1_score": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "train_time": 27.01913285255432
+  },
+  "all_models": [
+    {
+      "model": "LogisticRegression",
+      "roc_auc": 0.9999933123787869,
+      "f1_score": 0.06560449859418932,
+      "precision": 0.03391472868217054,
+      "recall": 1.0,
+      "train_time": 24.171807050704956
+    },
+    {
+      "model": "RandomForestClassifier",
+      "roc_auc": 1.0,
+      "f1_score": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "train_time": 27.01913285255432
+    },
+    {
+      "model": "XGBClassifier",
+      "roc_auc": 1.0,
+      "f1_score": 0.9859154929577465,
+      "precision": 0.9722222222222222,
+      "recall": 1.0,
+      "train_time": 12.473484516143799
+    },
+    {
+      "model": "LGBMClassifier",
+      "roc_auc": 1.0,
+      "f1_score": 0.9859154929577465,
+      "precision": 0.9722222222222222,
+      "recall": 1.0,
+      "train_time": 7.739369869232178
+    },
+    {
+      "model": "IsolationForest",
+      "roc_auc": 0.11217662962998347,
+      "f1_score": 0.013440860215053764,
+      "precision": 0.007052186177715092,
+      "recall": 0.14285714285714285,
+      "train_time": 3.0686943531036377
+    }
+  ]
+}

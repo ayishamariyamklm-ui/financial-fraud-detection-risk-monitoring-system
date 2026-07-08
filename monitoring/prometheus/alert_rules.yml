@@ -1,0 +1,73 @@
+groups:
+  - name: api_health
+    interval: 30s
+    rules:
+      - alert: APIDown
+        expr: up{job="fraud-detection-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🚨 API is DOWN"
+
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="fraud-detection-api"}[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "⚠️ P95 latency > 500ms"
+
+      - alert: HighErrorRate
+        expr: (sum(rate(http_requests_total{job="fraud-detection-api",status=~"5.."}[5m])) / sum(rate(http_requests_total{job="fraud-detection-api"}[5m]))) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🚨 Error rate > 5%"
+
+  - name: fraud_detection
+    interval: 60s
+    rules:
+      - alert: HighFraudRate
+        expr: (rate(fraud_predictions_total{is_fraud="true"}[5m]) / rate(fraud_predictions_total[5m])) > 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "⚠️ Fraud rate > 10%"
+
+      - alert: CriticalFraudSpike
+        expr: increase(fraud_predictions_total{risk_level="CRITICAL"}[5m]) > 20
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🛑 Critical fraud spike"
+
+      - alert: ModelNotLoaded
+        expr: model_loaded{job="fraud-detection-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🚨 Model not loaded"
+
+  - name: resources
+    interval: 60s
+    rules:
+      - alert: HighMemory
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "⚠️ Memory > 90%"
+
+      - alert: HighCPU
+        expr: (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "⚠️ CPU > 85%"

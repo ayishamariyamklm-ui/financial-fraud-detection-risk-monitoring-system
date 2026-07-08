@@ -1,0 +1,1007 @@
+# ============================================================
+# Financial Fraud Detection & Risk Monitoring System
+# Monitoring, Alerts, and Observability Configuration
+# ============================================================
+
+# ------------------------------------------------------------
+# GLOBAL MONITORING SETTINGS
+# ------------------------------------------------------------
+global:
+  enabled: true
+  environment: "development"  # development, staging, production
+  timezone: "UTC"
+  monitoring_interval_seconds: 30
+  data_retention_days: 90
+  alert_history_days: 30
+
+# ------------------------------------------------------------
+# PROMETHEUS
+# ------------------------------------------------------------
+prometheus:
+  enabled: true
+  host: "prometheus"
+  port: 9090
+  metrics_path: "/metrics"
+
+  # Scraping configuration
+  scrape_interval: 15  # seconds
+  evaluation_interval: 15  # seconds
+  scrape_timeout: 10  # seconds
+
+  # Storage
+  retention_days: 30
+  retention_size: "10GB"
+  storage_path: "/prometheus"
+
+  # External URL (for Grafana links)
+  external_url: "http://prometheus:9090"
+
+  # Custom metrics to track
+  custom_metrics:
+    - name: "fraud_predictions_total"
+      type: "counter"
+      description: "Total fraud predictions made"
+      labels:
+        - "is_fraud"
+        - "risk_level"
+        - "transaction_type"
+
+    - name: "prediction_latency_seconds"
+      type: "histogram"
+      description: "Prediction latency in seconds"
+      buckets:
+        - 0.005
+        - 0.01
+        - 0.025
+        - 0.05
+        - 0.1
+        - 0.25
+        - 0.5
+        - 1.0
+      labels:
+        - "model_version"
+
+    - name: "model_roc_auc"
+      type: "gauge"
+      description: "Current model ROC-AUC score"
+
+    - name: "active_fraud_alerts"
+      type: "gauge"
+      description: "Currently active fraud alerts"
+
+    - name: "model_loaded"
+      type: "gauge"
+      description: "Whether model is loaded (1=yes, 0=no)"
+
+    - name: "data_drift_score"
+      type: "gauge"
+      description: "Current data drift score"
+      labels:
+        - "feature"
+
+    - name: "false_positive_rate"
+      type: "gauge"
+      description: "Current false positive rate"
+
+    - name: "fraud_amount_prevented_usd"
+      type: "counter"
+      description: "Total fraud amount prevented in USD"
+
+# ------------------------------------------------------------
+# GRAFANA
+# ------------------------------------------------------------
+grafana:
+  enabled: true
+  host: "grafana"
+  port: 3000
+  admin_user: "admin"
+  admin_password: "admin"  # Override via .env
+  organization_name: "Fraud Detection Inc"
+
+  # Provisioning
+  provisioning:
+    datasources_path: "/etc/grafana/provisioning/datasources"
+    dashboards_path: "/etc/grafana/provisioning/dashboards"
+
+  # Data sources
+  datasources:
+    - name: "Prometheus"
+      type: "prometheus"
+      url: "http://prometheus:9090"
+      is_default: true
+      access: "proxy"
+
+    - name: "PostgreSQL"
+      type: "postgres"
+      url: "postgres:5432"
+      database: "fraud_detection_db"
+      user: "postgres"
+      access: "proxy"
+
+  # Dashboards
+  dashboards:
+    main:
+      name: "🛡️ Fraud Detection - Main"
+      file: "monitoring/grafana/dashboard.json"
+      folder: "Fraud Detection"
+      refresh_interval: "10s"
+      time_range: "6h"
+      timezone: "UTC"
+
+    fraud_monitoring:
+      name: "🚨 Fraud Detection - Risk Monitoring"
+      file: "monitoring/grafana/fraud_monitoring_dashboard.json"
+      folder: "Fraud Detection"
+      refresh_interval: "10s"
+      time_range: "1h"
+
+  # Alerting integration
+  alerting:
+    enabled: true
+    provider: "grafana"  # grafana, alertmanager
+
+  # User management
+  users:
+    allow_signup: false
+    default_role: "Viewer"
+    auto_assign_org: true
+
+# ------------------------------------------------------------
+# LOGGING
+# ------------------------------------------------------------
+logging:
+  # Log destinations
+  destinations:
+    console:
+      enabled: true
+      level: "INFO"
+      format: "colored"
+
+    file:
+      enabled: true
+      level: "DEBUG"
+      path: "monitoring/logs/app.log"
+      max_size_mb: 10
+      backup_count: 10
+      encoding: "utf-8"
+
+    prediction_log:
+      enabled: true
+      level: "INFO"
+      path: "monitoring/logs/prediction.log"
+      rotation: "daily"
+      retention_days: 30
+      format: "json"
+
+    monitoring_log:
+      enabled: true
+      level: "INFO"
+      path: "monitoring/logs/model_monitoring.log"
+      rotation: "hourly"
+      retention_hours: 168  # 7 days
+      format: "json"
+
+    fraud_alerts:
+      enabled: true
+      level: "WARNING"
+      path: "monitoring/logs/fraud_alerts.log"
+      rotation: "daily"
+      retention_days: 90
+      format: "json"
+
+    error_log:
+      enabled: true
+      level: "ERROR"
+      path: "monitoring/logs/errors.log"
+      rotation: "size"
+      max_size_mb: 50
+      backup_count: 20
+
+  # Log aggregation
+  aggregation:
+    enabled: false
+    backend: "elasticsearch"  # elasticsearch, loki, splunk, cloudwatch
+    endpoint: null
+    index_prefix: "fraud-detection"
+    batch_size: 100
+    flush_interval_seconds: 5
+
+  # Log filtering
+  filters:
+    exclude_paths:
+      - "/health"
+      - "/metrics"
+    exclude_status_codes: []
+    max_body_size_kb: 10
+
+# ------------------------------------------------------------
+# ALERT MANAGER
+# ------------------------------------------------------------
+alerts:
+  enabled: true
+  default_severity: "warning"
+
+  # Notification channels
+  channels:
+    # Console (always available)
+    console:
+      enabled: true
+      log_level: "WARNING"
+
+    # File logging
+    file:
+      enabled: true
+      path: "monitoring/logs/fraud_alerts.log"
+      max_size_mb: 10
+      backup_count: 5
+
+    # Email (SMTP)
+    email:
+      enabled: false
+      smtp_server: "smtp.gmail.com"
+      smtp_port: 587
+      use_tls: true
+      use_ssl: false
+      from_email: "fraud-alerts@example.com"
+      from_name: "Fraud Detection System"
+      to_emails:
+        - "security@example.com"
+        - "fraud-team@example.com"
+      cc_emails: []
+      bcc_emails: []
+      timeout_seconds: 30
+
+    # Slack webhook
+    slack:
+      enabled: false
+      webhook_url: null  # Override via .env: SLACK_WEBHOOK_URL
+      channel: "#fraud-alerts"
+      username: "FraudBot"
+      icon_emoji: ":shield:"
+      link_names: true
+      timeout_seconds: 10
+
+    # Microsoft Teams
+    teams:
+      enabled: false
+      webhook_url: null  # Override via .env: TEAMS_WEBHOOK_URL
+      timeout_seconds: 10
+
+    # SMS (Twilio)
+    sms:
+      enabled: false
+      provider: "twilio"
+      from_number: ""
+      to_numbers: []
+      timeout_seconds: 15
+
+    # PagerDuty
+    pagerduty:
+      enabled: false
+      integration_key: null  # Override via .env
+      service_id: null
+      urgency: "high"
+
+    # Webhook (custom)
+    webhook:
+      enabled: false
+      url: null
+      method: "POST"
+      headers:
+        Content-Type: "application/json"
+      timeout_seconds: 10
+      retry_attempts: 3
+
+    # Discord
+    discord:
+      enabled: false
+      webhook_url: null
+      username: "FraudBot"
+      timeout_seconds: 10
+
+  # Alert severity levels
+  severity_levels:
+    info:
+      icon: "ℹ️"
+      color: "#17a2b8"
+      channels:
+        - "console"
+      priority: 1
+
+    warning:
+      icon: "⚠️"
+      color: "#ffc107"
+      channels:
+        - "console"
+        - "file"
+      priority: 2
+
+    high:
+      icon: "🚨"
+      color: "#fd7e14"
+      channels:
+        - "console"
+        - "file"
+        - "email"
+        - "slack"
+      priority: 3
+
+    critical:
+      icon: "🛑"
+      color: "#dc3545"
+      channels:
+        - "console"
+        - "file"
+        - "email"
+        - "slack"
+        - "sms"
+        - "pagerduty"
+      priority: 4
+
+  # Alert rules
+  rules:
+    # Fraud-specific alerts
+    high_fraud_probability:
+      enabled: true
+      severity: "high"
+      condition: "fraud_probability >= 0.85"
+      cooldown_minutes: 5
+      message_template: |
+        🚨 HIGH FRAUD ALERT
+        Transaction: {transaction_id}
+        Amount: ${amount:,.2f}
+        Fraud Probability: {fraud_probability:.2%}
+        Risk Level: {risk_level}
+
+    critical_fraud_amount:
+      enabled: true
+      severity: "critical"
+      condition: "amount > 100000 AND fraud_probability >= 0.7"
+      cooldown_minutes: 1
+      message_template: |
+        🛑 CRITICAL FRAUD - LARGE AMOUNT
+        Transaction: {transaction_id}
+        Amount: ${amount:,.2f}
+        Sender: {name_orig} → Receiver: {name_dest}
+
+    fraud_rate_spike:
+      enabled: true
+      severity: "high"
+      condition: "fraud_rate_5min > 0.10"
+      cooldown_minutes: 15
+      message_template: |
+        📈 FRAUD RATE SPIKE
+        Rate: {fraud_rate:.2%}
+        Threshold: 10%
+        Window: 5 minutes
+
+    fraud_ring_detected:
+      enabled: false
+      severity: "critical"
+      condition: "linked_transactions > 5 AND all_flagged_fraud"
+      cooldown_minutes: 10
+
+    # Model alerts
+    model_performance_drop:
+      enabled: true
+      severity: "warning"
+      condition: "roc_auc < 0.85"
+      cooldown_minutes: 60
+      message_template: |
+        ⚠️ MODEL PERFORMANCE DEGRADATION
+        ROC-AUC: {roc_auc:.4f}
+        Threshold: 0.85
+
+    model_not_loaded:
+      enabled: true
+      severity: "critical"
+      condition: "model_loaded == false"
+      cooldown_minutes: 5
+
+    model_prediction_error_rate:
+      enabled: true
+      severity: "high"
+      condition: "prediction_error_rate > 0.05"
+      cooldown_minutes: 10
+
+    # Drift alerts
+    data_drift:
+      enabled: true
+      severity: "warning"
+      condition: "drift_score > 0.5"
+      cooldown_minutes: 240  # 4 hours
+
+    feature_drift:
+      enabled: true
+      severity: "warning"
+      condition: "feature_drift_pvalue < 0.01"
+      cooldown_minutes: 240
+
+    concept_drift:
+      enabled: true
+      severity: "high"
+      condition: "prediction_distribution_shift > 0.3"
+      cooldown_minutes: 120
+
+    # API alerts
+    api_down:
+      enabled: true
+      severity: "critical"
+      condition: "api_status != 'healthy'"
+      cooldown_minutes: 5
+
+    api_high_latency:
+      enabled: true
+      severity: "warning"
+      condition: "p95_latency_ms > 500"
+      cooldown_minutes: 10
+
+    api_error_rate:
+      enabled: true
+      severity: "high"
+      condition: "error_rate > 0.05"
+      cooldown_minutes: 5
+
+    api_no_predictions:
+      enabled: false
+      severity: "warning"
+      condition: "predictions_per_minute == 0"
+      cooldown_minutes: 30
+
+    # System alerts
+    high_cpu:
+      enabled: true
+      severity: "warning"
+      condition: "cpu_usage > 0.85"
+      cooldown_minutes: 15
+
+    high_memory:
+      enabled: true
+      severity: "warning"
+      condition: "memory_usage > 0.90"
+      cooldown_minutes: 15
+
+    disk_space_low:
+      enabled: true
+      severity: "high"
+      condition: "disk_available_gb < 5"
+      cooldown_minutes: 60
+
+    database_connection_failed:
+      enabled: true
+      severity: "critical"
+      condition: "database_status != 'connected'"
+      cooldown_minutes: 5
+
+    redis_connection_failed:
+      enabled: true
+      severity: "high"
+      condition: "redis_status != 'connected'"
+      cooldown_minutes: 5
+
+  # Global cooldown & rate limiting
+  cooldown:
+    default_minutes: 5
+    max_alerts_per_hour: 50
+    max_alerts_per_day: 200
+    deduplication_enabled: true
+    deduplication_window_minutes: 60
+
+  # Alert enrichment
+  enrichment:
+    include_context: true
+    include_stack_trace: false
+    include_environment: true
+    include_related_alerts: true
+
+# ------------------------------------------------------------
+# DRIFT DETECTION
+# ------------------------------------------------------------
+drift_detection:
+  enabled: true
+
+  # Data drift detection
+  data_drift:
+    enabled: true
+    check_interval_hours: 6
+    reference_window_days: 30
+    detection_window_days: 7
+    minimum_samples: 1000
+
+    # Statistical methods
+    methods:
+      - "ks_test"           # Kolmogorov-Smirnov
+      - "psi"               # Population Stability Index
+      - "chi_square"        # Chi-square test
+      - "wasserstein"       # Earth Mover's Distance
+      - "jensen_shannon"    # JS divergence
+
+    # Thresholds
+    thresholds:
+      ks_p_value: 0.05
+      psi: 0.2
+      psi_moderate: 0.1
+      chi_square_p_value: 0.05
+      wasserstein: 0.1
+      jensen_shannon: 0.3
+
+    # Feature-level drift
+    features_to_monitor:
+      - "amount"
+      - "oldbalanceOrg"
+      - "newbalanceOrig"
+      - "type"
+      - "step"
+
+    # Actions on drift
+    actions:
+      alert: true
+      log: true
+      trigger_retraining: false
+      quarantine_model: false
+
+  # Model drift detection
+  model_drift:
+    enabled: true
+    check_interval_hours: 24
+    reference_metric_source: "model_performance.json"
+
+    # Performance thresholds
+    thresholds:
+      accuracy_drop: 0.05
+      precision_drop: 0.05
+      recall_drop: 0.10
+      f1_score_drop: 0.05
+      roc_auc_drop: 0.05
+      pr_auc_drop: 0.05
+
+    # Actions on drift
+    actions:
+      alert: true
+      log: true
+      trigger_retraining: false
+      rollback_model: false
+
+  # Concept drift detection
+  concept_drift:
+    enabled: true
+    check_interval_hours: 12
+
+    # Detection methods
+    methods:
+      - "prediction_distribution"
+      - "fraud_rate_change"
+      - "feature_importance_shift"
+
+    thresholds:
+      prediction_shift: 0.3
+      fraud_rate_change: 0.05
+      importance_shift: 0.2
+
+  # Auto-retraining
+  auto_retraining:
+    enabled: false  # Manual approval required by default
+    trigger_on_data_drift: true
+    trigger_on_model_drift: true
+    trigger_on_concept_drift: true
+    minimum_new_samples: 10000
+    require_approval: true
+    approval_notification_channel: "email"
+
+# ------------------------------------------------------------
+# HEALTH CHECKS
+# ------------------------------------------------------------
+health_checks:
+  enabled: true
+  interval_seconds: 30
+
+  # Components to check
+  components:
+    api:
+      enabled: true
+      endpoint: "http://backend:8000/health"
+      timeout_seconds: 5
+      threshold_failures: 3
+      critical: true
+
+    database:
+      enabled: true
+      query: "SELECT 1"
+      timeout_seconds: 5
+      threshold_failures: 3
+      critical: true
+
+    redis:
+      enabled: true
+      command: "PING"
+      timeout_seconds: 3
+      threshold_failures: 3
+      critical: false
+
+    model:
+      enabled: true
+      test_prediction: true
+      timeout_seconds: 5
+      threshold_failures: 2
+      critical: true
+
+    disk_space:
+      enabled: true
+      threshold_percent: 90
+      critical: false
+
+    memory:
+      enabled: true
+      threshold_percent: 90
+      critical: false
+
+  # Aggregate health
+  aggregate:
+    require_all_critical: true
+    allow_degraded_state: true
+
+# ------------------------------------------------------------
+# METRICS COLLECTION
+# ------------------------------------------------------------
+metrics:
+  collection_interval_seconds: 15
+
+  # API metrics
+  api:
+    enabled: true
+    track_requests: true
+    track_latency: true
+    track_errors: true
+    track_status_codes: true
+    track_user_agents: false
+    track_ip_addresses: false  # Privacy consideration
+
+  # Model metrics
+  model:
+    enabled: true
+    track_predictions: true
+    track_probabilities: true
+    track_confidence: true
+    track_feature_values: false  # Can be expensive
+
+  # Business metrics
+  business:
+    enabled: true
+    track_fraud_detected: true
+    track_amount_saved: true
+    track_false_positives: true
+    track_processing_volume: true
+    track_customer_impact: true
+    track_alert_resolution: true
+
+  # System metrics
+  system:
+    enabled: true
+    track_cpu: true
+    track_memory: true
+    track_disk: true
+    track_network: true
+    track_processes: false
+
+  # ML metrics
+  ml:
+    enabled: true
+    track_model_performance: true
+    track_drift_scores: true
+    track_feature_importance: true
+
+# ------------------------------------------------------------
+# TRACING (Distributed Tracing)
+# ------------------------------------------------------------
+tracing:
+  enabled: false
+  backend: "jaeger"  # jaeger, zipkin, tempo, otel
+  endpoint: "http://jaeger:14268/api/traces"
+  service_name: "fraud-detection-api"
+
+  # Sampling
+  sampler:
+    type: "probabilistic"  # always_on, always_off, probabilistic, ratelimiting
+    param: 0.1  # 10% sampling
+
+  # Tracing configuration
+  export_batch_size: 512
+  export_timeout_ms: 30000
+  max_span_attributes: 128
+
+  # Auto-instrumentation
+  instrument:
+    fastapi: true
+    sqlalchemy: true
+    redis: true
+    requests: true
+    logging: true
+
+# ------------------------------------------------------------
+# ERROR TRACKING
+# ------------------------------------------------------------
+error_tracking:
+  enabled: false
+  backend: "sentry"
+
+  # Sentry
+  sentry:
+    dsn: null  # Override via .env: SENTRY_DSN
+    environment: "development"
+    release: "1.0.0"
+
+    # Sampling
+    traces_sample_rate: 0.1
+    profiles_sample_rate: 0.1
+
+    # Privacy
+    send_default_pii: false
+    include_local_variables: false
+
+    # Filtering
+    ignore_errors:
+      - "KeyboardInterrupt"
+      - "SystemExit"
+
+    # Breadcrumbs
+    max_breadcrumbs: 100
+
+    # Performance
+    enable_tracing: true
+
+# ------------------------------------------------------------
+# BUSINESS DASHBOARDS
+# ------------------------------------------------------------
+dashboards:
+  # Executive dashboard
+  executive:
+    enabled: true
+    refresh_interval_minutes: 5
+    time_range: "24h"
+    metrics:
+      - "total_transactions_today"
+      - "fraud_detected_today"
+      - "amount_saved_today"
+      - "false_positive_rate"
+      - "system_uptime"
+      - "customer_satisfaction"
+
+  # Operations dashboard
+  operations:
+    enabled: true
+    refresh_interval_seconds: 30
+    time_range: "1h"
+    metrics:
+      - "api_latency"
+      - "throughput"
+      - "error_rate"
+      - "uptime"
+      - "queue_size"
+      - "active_alerts"
+
+  # ML dashboard
+  ml:
+    enabled: true
+    refresh_interval_minutes: 15
+    time_range: "7d"
+    metrics:
+      - "model_accuracy"
+      - "prediction_confidence"
+      - "drift_score"
+      - "feature_importance"
+      - "training_history"
+
+  # Fraud analyst dashboard
+  analyst:
+    enabled: true
+    refresh_interval_seconds: 60
+    time_range: "24h"
+    metrics:
+      - "pending_alerts"
+      - "alerts_by_severity"
+      - "top_flagged_transactions"
+      - "fraud_patterns"
+
+# ------------------------------------------------------------
+# AUTOMATED REPORTS
+# ------------------------------------------------------------
+reports:
+  enabled: true
+
+  # Daily reports
+  daily:
+    enabled: true
+    time: "06:00"  # UTC
+    recipients:
+      - "team@example.com"
+    format: "html"  # html, pdf, json
+    include:
+      - "fraud_summary"
+      - "model_performance"
+      - "system_health"
+      - "top_alerts"
+      - "key_metrics"
+
+  # Weekly reports
+  weekly:
+    enabled: true
+    day: "monday"
+    time: "08:00"
+    recipients:
+      - "management@example.com"
+    format: "pdf"
+    include:
+      - "fraud_trends"
+      - "roi_analysis"
+      - "model_drift"
+      - "operational_metrics"
+      - "recommendations"
+
+  # Monthly reports
+  monthly:
+    enabled: true
+    day: 1
+    time: "09:00"
+    recipients:
+      - "executives@example.com"
+    format: "pdf"
+    include:
+      - "business_impact"
+      - "cost_savings"
+      - "future_recommendations"
+      - "strategic_insights"
+      - "compliance_summary"
+
+  # On-demand reports
+  on_demand:
+    enabled: true
+    max_file_size_mb: 50
+    formats:
+      - "csv"
+      - "excel"
+      - "pdf"
+      - "json"
+
+# ------------------------------------------------------------
+# INCIDENT MANAGEMENT
+# ------------------------------------------------------------
+incidents:
+  enabled: true
+
+  # Auto-create incidents
+  auto_create:
+    enabled: true
+    on_severity:
+      - "critical"
+    conditions:
+      - "api_down"
+      - "model_not_loaded"
+      - "database_connection_failed"
+
+  # Escalation
+  escalation:
+    levels:
+      - level: 1
+        wait_minutes: 5
+        notify:
+          - "on_call_engineer"
+
+      - level: 2
+        wait_minutes: 15
+        notify:
+          - "team_lead"
+
+      - level: 3
+        wait_minutes: 30
+        notify:
+          - "engineering_manager"
+          - "cto"
+
+  # Incident lifecycle
+  states:
+    - "open"
+    - "acknowledged"
+    - "investigating"
+    - "resolved"
+    - "closed"
+
+  # SLA
+  sla:
+    critical_response_minutes: 5
+    high_response_minutes: 30
+    warning_response_minutes: 120
+    resolution_target_hours: 4
+
+# ------------------------------------------------------------
+# COMPLIANCE MONITORING
+# ------------------------------------------------------------
+compliance:
+  enabled: true
+
+  # Audit logging
+  audit_log:
+    enabled: true
+    path: "monitoring/logs/audit.log"
+    retention_days: 2555  # 7 years
+
+    events_to_log:
+      - "prediction_made"
+      - "model_updated"
+      - "config_changed"
+      - "user_action"
+      - "admin_action"
+      - "alert_created"
+      - "alert_resolved"
+
+  # Data retention
+  retention:
+    prediction_logs_days: 90
+    fraud_alerts_days: 365
+    metrics_days: 30
+    audit_logs_years: 7
+
+  # Regulatory compliance
+  regulations:
+    gdpr:
+      enabled: true
+      data_anonymization: true
+      right_to_delete: true
+
+    pci_dss:
+      enabled: true
+      no_pan_storage: true
+      encrypted_storage: true
+
+    sox:
+      enabled: false
+      audit_trail: true
+
+# ------------------------------------------------------------
+# BACKUP MONITORING
+# ------------------------------------------------------------
+backups:
+  enabled: true
+
+  # Database backups
+  database:
+    schedule: "0 2 * * *"  # Daily at 2 AM
+    retention_days: 30
+    verify_after_backup: true
+    alert_on_failure: true
+
+  # Model backups
+  models:
+    schedule: "0 3 * * 0"  # Weekly on Sunday
+    retention_weeks: 12
+    backup_before_retraining: true
+
+  # Config backups
+  configs:
+    schedule: "0 4 * * *"  # Daily at 4 AM
+    retention_days: 60
+
+  # Verification
+  verify:
+    enabled: true
+    interval_hours: 24
+    alert_on_failure: true
+
+# ------------------------------------------------------------
+# COST MONITORING
+# ------------------------------------------------------------
+cost_monitoring:
+  enabled: false
+
+  # Cost tracking
+  track_infrastructure_cost: true
+  track_api_cost: true
+  track_prediction_cost: true
+
+  # Budgets
+  budgets:
+    monthly_infrastructure: 5000
+    monthly_api_calls: 10000
+    alert_at_percentage: 80
+
+  # Cost per prediction
+  target_cost_per_prediction_usd: 0.001

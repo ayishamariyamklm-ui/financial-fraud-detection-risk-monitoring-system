@@ -1,0 +1,363 @@
+# ============================================================
+# Financial Fraud Detection & Risk Monitoring System
+# File System Paths Configuration
+# ============================================================
+
+# ------------------------------------------------------------
+# ROOT DIRECTORIES
+# ------------------------------------------------------------
+root:
+  project: "."
+  data: "data"
+  models: "models"
+  notebooks: "notebooks"
+  reports: "reports"
+  logs: "monitoring/logs"
+  config: "config"
+  scripts: "scripts"
+  tests: "tests"
+  backend: "backend"
+  frontend: "frontend"
+  ml_pipeline: "ml-pipeline"
+  monitoring: "monitoring"
+  infrastructure: "infrastructure"
+  docs: "docs"
+
+# ------------------------------------------------------------
+# DATA PATHS
+# ------------------------------------------------------------
+data:
+  # Raw data (immutable, original)
+  raw:
+    directory: "data/raw"
+    fraud_dataset: "data/raw/Synthetic_Financial_datasets_log.csv"
+    readme: "data/raw/README.md"
+
+  # Interim data (intermediate transformations)
+  interim:
+    directory: "data/interim"
+    sampled: "data/interim/sampled_transactions.csv"
+    cleaned: "data/interim/cleaned_transactions_interim.csv"
+
+  # Processed data (ready for modeling)
+  processed:
+    directory: "data/processed"
+    cleaned: "data/processed/cleaned_transactions.csv"
+    train: "data/processed/train_data.csv"
+    validation: "data/processed/validation_data.csv"
+    test: "data/processed/test_data.csv"
+    features: "data/processed/fraud_features.csv"
+    model_ready: "data/processed/model_ready_data.csv"
+
+  # Sample data (for demos & testing)
+  sample:
+    directory: "data/sample"
+    fraud_samples: "data/sample/sample_fraud_transactions.csv"
+    normal_samples: "data/sample/sample_normal_transactions.csv"
+    prediction_input: "data/sample/sample_prediction_input.json"
+
+# ------------------------------------------------------------
+# MODEL PATHS
+# ------------------------------------------------------------
+models:
+  directory: "models"
+  readme: "models/README.md"
+  fraud_detection_model: "models/fraud_detection_model.pkl"
+  preprocessor: "models/preprocessor.pkl"
+  threshold_config: "models/threshold_config.json"
+  metadata: "models/model_metadata.json"
+  performance: "models/model_performance.json"
+
+# ------------------------------------------------------------
+# NOTEBOOK PATHS
+# ------------------------------------------------------------
+notebooks:
+  directory: "notebooks"
+  data_understanding: "notebooks/01_data_understanding.ipynb"
+  eda: "notebooks/02_exploratory_data_analysis.ipynb"
+  feature_engineering: "notebooks/03_feature_engineering.ipynb"
+  model_training: "notebooks/04_model_training_experiments.ipynb"
+  model_evaluation: "notebooks/05_model_evaluation.ipynb"
+  fraud_patterns: "notebooks/06_fraud_pattern_analysis.ipynb"
+  shap_analysis: "notebooks/07_explainable_ai_shap_analysis.ipynb"
+
+# ------------------------------------------------------------
+# REPORT PATHS
+# ------------------------------------------------------------
+reports:
+  directory: "reports"
+  model_evaluation: "reports/model_evaluation_report.md"
+  fraud_patterns: "reports/fraud_pattern_report.md"
+  business_impact: "reports/business_impact_report.md"
+  final_project: "reports/final_project_report.md"
+
+  # Figures
+  figures:
+    directory: "reports/figures"
+    class_distribution: "reports/figures/class_distribution.png"
+    fraud_by_type: "reports/figures/fraud_by_transaction_type.png"
+    amount_distribution: "reports/figures/amount_distribution.png"
+    confusion_matrix: "reports/figures/confusion_matrix.png"
+    precision_recall: "reports/figures/precision_recall_curve.png"
+    roc_curve: "reports/figures/roc_curve.png"
+    feature_importance: "reports/figures/feature_importance.png"
+    shap_summary: "reports/figures/shap_summary.png"
+    dashboard: "reports/figures/fraud_risk_dashboard.png"
+
+# ------------------------------------------------------------
+# LOG PATHS
+# ------------------------------------------------------------
+logs:
+  directory: "monitoring/logs"
+  app_log: "monitoring/logs/app.log"
+  prediction_log: "monitoring/logs/prediction.log"
+  monitoring_log: "monitoring/logs/model_monitoring.log"
+
+# ------------------------------------------------------------
+# BACKEND PATHS
+# ------------------------------------------------------------
+backend:
+  directory: "backend"
+  main: "backend/main.py"
+  api:
+    directory: "backend/api"
+    dependencies: "backend/api/dependencies.py"
+    routes:
+      directory: "backend/api/routes"
+      health: "backend/api/routes/health.py"
+      prediction: "backend/api/routes/prediction.py"
+      batch_prediction: "backend/api/routes/batch_prediction.py"
+      monitoring: "backend/api/routes/monitoring.py"
+      model_info: "backend/api/routes/model_info.py"
+  schemas:
+    directory: "backend/schemas"
+    prediction: "backend/schemas/prediction_schema.py"
+    response: "backend/schemas/response_schema.py"
+    monitoring: "backend/schemas/monitoring_schema.py"
+  services:
+    directory: "backend/services"
+    prediction: "backend/services/prediction_service.py"
+    fraud_risk: "backend/services/fraud_risk_service.py"
+    model_loader: "backend/services/model_loader.py"
+    validation: "backend/services/validation_service.py"
+    logging: "backend/services/logging_service.py"
+  core:
+    directory: "backend/core"
+    config: "backend/core/config.py"
+    security: "backend/core/security.py"
+    exception_handler: "backend/core/exception_handler.py"
+    logging_config: "backend/core/logging_config.py"
+  database:
+    directory: "backend/database"
+    db_config: "backend/database/db_config.py"
+    models: "backend/database/models.py"
+    crud: "backend/database/crud.py"
+
+# ------------------------------------------------------------
+# FRONTEND PATHS
+# ------------------------------------------------------------
+frontend:
+  directory: "frontend"
+  main: "frontend/streamlit_app.py"
+  pages:
+    directory: "frontend/pages"
+    executive_overview: "frontend/pages/1_Executive_Overview.py"
+    fraud_dashboard: "frontend/pages/2_Fraud_Detection_Dashboard.py"
+    risk_predictor: "frontend/pages/3_Transaction_Risk_Predictor.py"
+    model_performance: "frontend/pages/4_Model_Performance.py"
+    fraud_patterns: "frontend/pages/5_Fraud_Pattern_Analysis.py"
+    system_monitoring: "frontend/pages/6_System_Monitoring.py"
+  components:
+    directory: "frontend/components"
+    charts: "frontend/components/charts.py"
+    metrics_cards: "frontend/components/metrics_cards.py"
+    filters: "frontend/components/filters.py"
+    layout: "frontend/components/layout.py"
+  services:
+    directory: "frontend/services"
+    api_client: "frontend/services/api_client.py"
+    dashboard_data_loader: "frontend/services/dashboard_data_loader.py"
+    prediction_client: "frontend/services/prediction_client.py"
+  assets:
+    directory: "frontend/assets"
+    logo: "frontend/assets/logo.png"
+    dashboard_screenshot: "frontend/assets/dashboard_screenshot.png"
+
+# ------------------------------------------------------------
+# ML PIPELINE PATHS
+# ------------------------------------------------------------
+ml_pipeline:
+  directory: "ml-pipeline"
+  data:
+    directory: "ml-pipeline/data"
+    loader: "ml-pipeline/data/data_loader.py"
+    cleaning: "ml-pipeline/data/data_cleaning.py"
+    validation: "ml-pipeline/data/data_validation.py"
+    train_test_split: "ml-pipeline/data/train_test_split.py"
+    imbalance_handler: "ml-pipeline/data/imbalance_handler.py"
+  features:
+    directory: "ml-pipeline/features"
+    engineering: "ml-pipeline/features/feature_engineering.py"
+    transaction: "ml-pipeline/features/transaction_features.py"
+    balance: "ml-pipeline/features/balance_features.py"
+    customer_behavior: "ml-pipeline/features/customer_behavior_features.py"
+    feature_store: "ml-pipeline/features/feature_store.py"
+  training:
+    directory: "ml-pipeline/training"
+    logistic_regression: "ml-pipeline/training/train_logistic_regression.py"
+    random_forest: "ml-pipeline/training/train_random_forest.py"
+    xgboost: "ml-pipeline/training/train_xgboost.py"
+    lightgbm: "ml-pipeline/training/train_lightgbm.py"
+    isolation_forest: "ml-pipeline/training/train_isolation_forest.py"
+    hyperparameter_tuning: "ml-pipeline/training/hyperparameter_tuning.py"
+    train_best_model: "ml-pipeline/training/train_best_model.py"
+  evaluation:
+    directory: "ml-pipeline/evaluation"
+    classification_metrics: "ml-pipeline/evaluation/classification_metrics.py"
+    fraud_metrics: "ml-pipeline/evaluation/fraud_metrics.py"
+    threshold_optimization: "ml-pipeline/evaluation/threshold_optimization.py"
+    model_comparison: "ml-pipeline/evaluation/model_comparison.py"
+    plots: "ml-pipeline/evaluation/plots.py"
+  inference:
+    directory: "ml-pipeline/inference"
+    predict: "ml-pipeline/inference/predict.py"
+    batch_predict: "ml-pipeline/inference/batch_predict.py"
+    risk_scoring: "ml-pipeline/inference/risk_scoring.py"
+    explain_prediction: "ml-pipeline/inference/explain_prediction.py"
+  registry:
+    directory: "ml-pipeline/registry"
+    model_registry: "ml-pipeline/registry/model_registry.py"
+    experiment_tracker: "ml-pipeline/registry/experiment_tracker.py"
+    mlflow_config: "ml-pipeline/registry/mlflow_config.py"
+
+# ------------------------------------------------------------
+# MONITORING PATHS
+# ------------------------------------------------------------
+monitoring:
+  directory: "monitoring"
+  prometheus:
+    directory: "monitoring/prometheus"
+    config: "monitoring/prometheus/prometheus.yml"
+    alert_rules: "monitoring/prometheus/alert_rules.yml"
+  grafana:
+    directory: "monitoring/grafana"
+    dashboard: "monitoring/grafana/dashboard.json"
+    fraud_dashboard: "monitoring/grafana/fraud_monitoring_dashboard.json"
+  drift_detection:
+    directory: "monitoring/drift_detection"
+    data_drift: "monitoring/drift_detection/data_drift_detector.py"
+    model_drift: "monitoring/drift_detection/model_drift_detector.py"
+    drift_report: "monitoring/drift_detection/drift_report.md"
+  alerts:
+    directory: "monitoring/alerts"
+    alert_manager: "monitoring/alerts/alert_manager.py"
+    alert_config: "monitoring/alerts/alert_config.yaml"
+
+# ------------------------------------------------------------
+# INFRASTRUCTURE PATHS
+# ------------------------------------------------------------
+infrastructure:
+  directory: "infrastructure"
+  docker:
+    directory: "infrastructure/docker"
+    backend_dockerfile: "infrastructure/docker/backend.Dockerfile"
+    frontend_dockerfile: "infrastructure/docker/frontend.Dockerfile"
+    ml_dockerfile: "infrastructure/docker/ml_pipeline.Dockerfile"
+  nginx:
+    directory: "infrastructure/nginx"
+    config: "infrastructure/nginx/nginx.conf"
+  kubernetes:
+    directory: "infrastructure/kubernetes"
+    backend_deployment: "infrastructure/kubernetes/backend-deployment.yaml"
+    frontend_deployment: "infrastructure/kubernetes/frontend-deployment.yaml"
+    service: "infrastructure/kubernetes/service.yaml"
+    ingress: "infrastructure/kubernetes/ingress.yaml"
+  terraform:
+    directory: "infrastructure/terraform"
+    main: "infrastructure/terraform/main.tf"
+    variables: "infrastructure/terraform/variables.tf"
+    outputs: "infrastructure/terraform/outputs.tf"
+
+# ------------------------------------------------------------
+# TEST PATHS
+# ------------------------------------------------------------
+tests:
+  directory: "tests"
+  unit:
+    directory: "tests/unit"
+  integration:
+    directory: "tests/integration"
+  performance:
+    directory: "tests/performance"
+    locustfile: "tests/performance/locustfile.py"
+  fixtures:
+    directory: "tests/fixtures"
+    sample_transaction: "tests/fixtures/sample_transaction.json"
+    fraud_transaction: "tests/fixtures/fraud_transaction.json"
+    test_transactions: "tests/fixtures/test_transactions.csv"
+
+# ------------------------------------------------------------
+# SCRIPT PATHS
+# ------------------------------------------------------------
+scripts:
+  directory: "scripts"
+  run_data_pipeline: "scripts/run_data_pipeline.py"
+  run_feature_engineering: "scripts/run_feature_engineering.py"
+  train_all_models: "scripts/train_all_models.py"
+  evaluate_models: "scripts/evaluate_models.py"
+  register_best_model: "scripts/register_best_model.py"
+  run_api: "scripts/run_api.py"
+  run_dashboard: "scripts/run_dashboard.py"
+  batch_predict: "scripts/batch_predict.py"
+  generate_reports: "scripts/generate_reports.py"
+  setup_project: "scripts/setup_project.py"
+
+# ------------------------------------------------------------
+# CONFIG PATHS
+# ------------------------------------------------------------
+config:
+  directory: "config"
+  main: "config/config.yaml"
+  paths: "config/paths.yaml"
+  model: "config/model_config.yaml"
+  logging: "config/logging.yaml"
+  api: "config/api_config.yaml"
+  monitoring: "config/monitoring_config.yaml"
+
+# ------------------------------------------------------------
+# DOCS PATHS
+# ------------------------------------------------------------
+docs:
+  directory: "docs"
+  architecture: "docs/architecture.md"
+  problem_statement: "docs/problem_statement.md"
+  data_dictionary: "docs/data_dictionary.md"
+  methodology: "docs/methodology.md"
+  feature_engineering: "docs/feature_engineering.md"
+  model_development: "docs/model_development.md"
+  model_evaluation: "docs/model_evaluation.md"
+  api_documentation: "docs/api_documentation.md"
+  dashboard_guide: "docs/dashboard_guide.md"
+  deployment_guide: "docs/deployment_guide.md"
+  monitoring_strategy: "docs/monitoring_strategy.md"
+  security_and_privacy: "docs/security_and_privacy.md"
+  scalability_considerations: "docs/scalability_considerations.md"
+  business_impact: "docs/business_impact.md"
+  troubleshooting: "docs/troubleshooting.md"
+
+# ------------------------------------------------------------
+# ROOT FILES
+# ------------------------------------------------------------
+root_files:
+  readme: "README.md"
+  changelog: "CHANGELOG.md"
+  contributing: "CONTRIBUTING.md"
+  license: "LICENSE"
+  requirements: "requirements.txt"
+  setup: "setup.py"
+  pyproject: "pyproject.toml"
+  gitignore: ".gitignore"
+  env_example: ".env.example"
+  docker_compose: "docker-compose.yml"
+  dockerfile: "Dockerfile"
+  makefile: "Makefile"
